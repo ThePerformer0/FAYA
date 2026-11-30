@@ -66,9 +66,7 @@ def create_notification(
                 data=data or {},
                 order=order,
                 dedup_key=clean_dedup,
-                push_status=(
-                    PushDeliveryStatus.PENDING if dispatch_push else PushDeliveryStatus.SKIPPED
-                ),
+                push_status=PushDeliveryStatus.PENDING,
             )
     except IntegrityError:
         if clean_dedup:

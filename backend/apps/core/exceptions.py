@@ -219,7 +219,7 @@ def unified_exception_handler(exc: Exception, context: dict[str, Any]) -> Respon
 
 def json_handler404(request, exception=None) -> JsonResponse:
     """Garantit le format d'erreur JSON unifié pour les routes API inconnues."""
-    return JsonResponse(
+    response = JsonResponse(
         {
             "code": "NOT_FOUND",
             "message": "Ressource introuvable.",
@@ -227,11 +227,13 @@ def json_handler404(request, exception=None) -> JsonResponse:
         },
         status=status.HTTP_404_NOT_FOUND,
     )
+    response["Cache-Control"] = "no-store"
+    return response
 
 
 def json_handler500(request) -> JsonResponse:
     """Garantit une réponse 500 JSON générique sans fuite d'information."""
-    return JsonResponse(
+    response = JsonResponse(
         {
             "code": "INTERNAL_SERVER_ERROR",
             "message": "Une erreur interne est survenue.",
@@ -239,3 +241,5 @@ def json_handler500(request) -> JsonResponse:
         },
         status=status.HTTP_500_INTERNAL_SERVER_ERROR,
     )
+    response["Cache-Control"] = "no-store"
+    return response
