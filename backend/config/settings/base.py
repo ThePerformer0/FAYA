@@ -22,6 +22,9 @@ env = environ.Env(
     JWT_ACCESS_TOKEN_MINUTES=(int, 10),
     JWT_REFRESH_TOKEN_DAYS=(int, 14),
     AUTH_COOKIE_SECURE=(bool, True),
+    VAPID_PUBLIC_KEY=(str, ""),
+    VAPID_PRIVATE_KEY=(str, ""),
+    VAPID_SUBJECT=(str, ""),
 )
 
 env_file = REPO_ROOT / ".env"
@@ -84,6 +87,7 @@ LOCAL_APPS = [
     "apps.depots",
     "apps.inventory",
     "apps.orders",
+    "apps.notifications",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -207,6 +211,11 @@ AUTH_REFRESH_COOKIE_SAMESITE = "Lax"
 AUTH_REFRESH_COOKIE_SECURE = env("AUTH_COOKIE_SECURE")
 AUTH_REFRESH_COOKIE_MAX_AGE = env("JWT_REFRESH_TOKEN_DAYS") * 24 * 60 * 60
 
+# === Web Push (VAPID) ===
+VAPID_PUBLIC_KEY = env("VAPID_PUBLIC_KEY")
+VAPID_PRIVATE_KEY = env("VAPID_PRIVATE_KEY")
+VAPID_SUBJECT = env("VAPID_SUBJECT")
+
 # === OpenAPI (drf-spectacular) ===
 SPECTACULAR_SETTINGS = {
     "TITLE": "Faya API",
@@ -220,5 +229,7 @@ SPECTACULAR_SETTINGS = {
         "PaymentStatusEnum": "apps.orders.models.PaymentStatus",
         "ManagedDepotStatusEnum": "apps.depots.models.DepotStatus",
         "ManagedProductProposalStatusEnum": "apps.catalog.models.ProductProposalStatus",
+        "NotificationTypeEnum": "apps.notifications.models.NotificationType",
+        "PushDeliveryStatusEnum": "apps.notifications.models.PushDeliveryStatus",
     },
 }

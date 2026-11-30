@@ -21,6 +21,7 @@ urlpatterns = [
     path("api/v1/depots/", include("apps.depots.api.urls")),
     path("api/v1/depot/", include("apps.depots.api.portal_urls")),
     path("api/v1/orders/", include("apps.orders.api.urls")),
+    path("api/v1/notifications/", include("apps.notifications.api.urls")),
 ]
 
 if settings.DEBUG:
