@@ -208,3 +208,21 @@ class DepotOrderSerializer(CustomerOrderSerializer):
             "updated_at",
         )
         read_only_fields = fields
+
+
+class DepotMetricsQuerySerializer(serializers.Serializer):
+    days = serializers.IntegerField(min_value=1, max_value=365, required=False, default=30)
+
+
+class DepotMetricsSerializer(serializers.Serializer):
+    window_days = serializers.IntegerField(read_only=True)
+    total_orders = serializers.IntegerField(read_only=True)
+    pending_orders = serializers.IntegerField(read_only=True)
+    confirmed_orders = serializers.IntegerField(read_only=True)
+    picked_up_orders = serializers.IntegerField(read_only=True)
+    refused_orders = serializers.IntegerField(read_only=True)
+    cancelled_orders = serializers.IntegerField(read_only=True)
+    expired_no_response_orders = serializers.IntegerField(read_only=True)
+    expired_no_pickup_orders = serializers.IntegerField(read_only=True)
+    expiration_rate_percent = serializers.FloatField(read_only=True)
+    completed_revenue_fcfa = serializers.IntegerField(read_only=True)

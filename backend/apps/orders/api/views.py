@@ -16,6 +16,8 @@ from apps.orders import selectors, services
 from apps.orders.api.permissions import IsCustomer
 from apps.orders.api.serializers import (
     CustomerOrderSerializer,
+    DepotMetricsQuerySerializer,
+    DepotMetricsSerializer,
     DepotOrderSerializer,
     OrderCancelRequestSerializer,
     OrderCreateRequestSerializer,
@@ -315,3 +317,28 @@ class DepotOrderCancelNonConformityView(NoStoreResponseMixin, APIView):
         )
         hydrated = selectors.get_depot_order(depot=depot, order_id=updated.pk)
         return Response(DepotOrderSerializer(hydrated).data, status=status.HTTP_200_OK)
+
+
+class DepotMetricsView(NoStoreResponseMixin, APIView):
+    permission_classes = [IsDepotManagerWithDepot]
+
+    @extend_schema(
+        tags=["Depot Orders"],
+        summary="Consulter les indicateurs simples d'activité du dépôt sur une fenêtre glissante",
+        parameters=[DepotMetricsQuerySerializer],
+        responses={
+            200: DepotMetricsSerializer,
+            400: ApiErrorSerializer,
+            401: ApiErrorSerializer,
+            403: ApiErrorSerializer,
+        },
+    )
+    def get(self, request) -> Response:
+        depot = get_request_managed_depot(request)
+        query = DepotMetricsQuerySerializer(data=request.query_params.dict())
+        query.is_valid(raise_exception=True)
+        metrics = selectors.get_depot_order_metrics(
+            depot=depot,
+            window_days=query.validated_data["days"],
+        )
+        return Response(DepotMetricsSerializer(metrics).data, status=status.HTTP_200_OK)

@@ -1,6 +1,7 @@
 from django.urls import path
 
 from apps.orders.api.views import (
+    DepotMetricsView,
     DepotOrderAcceptView,
     DepotOrderCancelNonConformityView,
     DepotOrderDetailView,
@@ -10,6 +11,7 @@ from apps.orders.api.views import (
 )
 
 urlpatterns = [
+    path("metrics/", DepotMetricsView.as_view(), name="depot-portal-metrics"),
     path("orders/", DepotOrderListView.as_view(), name="depot-portal-orders-list"),
     path("orders/<uuid:order_id>/", DepotOrderDetailView.as_view(), name="depot-portal-orders-detail"),
     path(

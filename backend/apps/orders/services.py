@@ -4,9 +4,11 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from django.db import IntegrityError, transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from apps.accounts.models import CustomerSuspension, User, UserRole
+from apps.accounts.services import evaluate_customer_no_show_suspension
 from apps.catalog.models import Brand, Product, ProductStatus
 from apps.core.exceptions import (
     ConflictDomainError,
@@ -30,6 +32,8 @@ from apps.inventory.services import (
     release_order_reservations,
     reserve_stock_for_order,
 )
+from apps.notifications.models import NotificationType
+from apps.notifications.services import create_notification
 from apps.orders.models import (
     ACTIVE_ORDER_STATUSES,
     Order,
@@ -53,8 +57,8 @@ def _apply_expiration_to_locked_order(
     now: datetime,
     reason: str,
     counted_as_no_show: bool,
-) -> Order:
-    """Fait transiter une commande verrouillée vers EXPIRED et libère sa réservation."""
+) -> tuple[Order, CustomerSuspension | None]:
+    """Fait transiter une commande verrouillée vers EXPIRED, libère le stock, notifie et évalue la suspension."""
     previous_status = locked_order.status
     locked_order.status = OrderStatus.EXPIRED
     locked_order.expired_at = now
@@ -77,8 +81,82 @@ def _apply_expiration_to_locked_order(
         actor=None,
         reason=reason,
     )
+    # Ordre de verrous constant (Order -> User -> DepotStock) pour éviter tout interblocage
+    if counted_as_no_show:
+        User.objects.select_for_update().get(pk=locked_order.customer_id)
+
     release_order_reservations(order=locked_order, actor=None, reason=reason)
-    return locked_order
+
+    if counted_as_no_show:
+        create_notification(
+            recipient=locked_order.customer,
+            notification_type=NotificationType.ORDER_EXPIRED_NO_PICKUP,
+            title=f"Commande {locked_order.reference} expirée",
+            body=(
+                f"Votre commande {locked_order.reference} a expiré faute de retrait avant l'échéance. "
+                "La réservation a été libérée et ce retrait manqué a été comptabilisé."
+            ),
+            data={
+                "order_id": str(locked_order.pk),
+                "order_reference": locked_order.reference,
+                "url": "/orders",
+            },
+            order=locked_order,
+            dedup_key=f"order:{locked_order.pk}:expired_confirmed:customer",
+        )
+        create_notification(
+            recipient=locked_order.depot.manager,
+            notification_type=NotificationType.ORDER_EXPIRED_NO_PICKUP,
+            title=f"Commande {locked_order.reference} expirée (non retirée)",
+            body=(
+                f"Le client n'a pas retiré la commande {locked_order.reference} avant l'échéance. "
+                "Le stock réservé a été remis en disponibilité."
+            ),
+            data={
+                "order_id": str(locked_order.pk),
+                "order_reference": locked_order.reference,
+                "url": "/depot/orders",
+            },
+            order=locked_order,
+            dedup_key=f"order:{locked_order.pk}:expired_confirmed:depot",
+        )
+        suspension = evaluate_customer_no_show_suspension(customer=locked_order.customer, now=now)
+    else:
+        create_notification(
+            recipient=locked_order.customer,
+            notification_type=NotificationType.ORDER_EXPIRED_NO_RESPONSE,
+            title=f"Commande {locked_order.reference} expirée",
+            body=(
+                f"Le dépôt n'a pas répondu dans le délai imparti pour votre commande "
+                f"{locked_order.reference}. Vous pouvez commander dans un autre dépôt."
+            ),
+            data={
+                "order_id": str(locked_order.pk),
+                "order_reference": locked_order.reference,
+                "url": "/orders",
+            },
+            order=locked_order,
+            dedup_key=f"order:{locked_order.pk}:expired_pending:customer",
+        )
+        create_notification(
+            recipient=locked_order.depot.manager,
+            notification_type=NotificationType.ORDER_EXPIRED_NO_RESPONSE,
+            title=f"Commande {locked_order.reference} expirée sans réponse",
+            body=(
+                f"La commande {locked_order.reference} a expiré faute de réponse dans le délai "
+                "imparti. Le stock réservé a été libéré."
+            ),
+            data={
+                "order_id": str(locked_order.pk),
+                "order_reference": locked_order.reference,
+                "url": "/depot/orders",
+            },
+            order=locked_order,
+            dedup_key=f"order:{locked_order.pk}:expired_pending:depot",
+        )
+        suspension = None
+
+    return locked_order, suspension
 
 
 def _is_order_past_deadline(order: Order, now: datetime) -> tuple[bool, bool, str]:
@@ -98,7 +176,7 @@ def expire_order(*, order: Order, now: datetime | None = None) -> tuple[Order, b
     """Expire de manière idempotente une commande active dont l'échéance est dépassée."""
     reference_now = now or timezone.now()
     with transaction.atomic():
-        locked = Order.objects.select_for_update().get(pk=order.pk)
+        locked = Order.objects.select_for_update().select_related("customer", "depot").get(pk=order.pk)
         is_expired, is_no_show, reason = _is_order_past_deadline(locked, reference_now)
         if not is_expired:
             return locked, False
@@ -109,6 +187,59 @@ def expire_order(*, order: Order, now: datetime | None = None) -> tuple[Order, b
             counted_as_no_show=is_no_show,
         )
         return locked, True
+
+
+def expire_overdue_orders(
+    *,
+    now: datetime | None = None,
+    batch_size: int = 100,
+) -> dict[str, int]:
+    """Balayage périodique idempotent (skip_locked) des commandes EN_ATTENTE et CONFIRMEE échues."""
+    reference_now = now or timezone.now()
+    candidate_ids = list(
+        Order.objects.filter(
+            Q(status=OrderStatus.PENDING, response_deadline_at__lt=reference_now)
+            | Q(status=OrderStatus.CONFIRMED, pickup_deadline_at__lt=reference_now)
+        )
+        .order_by("created_at", "id")
+        .values_list("pk", flat=True)[:batch_size]
+    )
+
+    stats = {
+        "expired_pending": 0,
+        "expired_confirmed": 0,
+        "suspensions_created": 0,
+        "total_expired": 0,
+    }
+
+    for order_id in candidate_ids:
+        with transaction.atomic():
+            locked = (
+                Order.objects.select_for_update(skip_locked=True)
+                .select_related("customer", "depot")
+                .filter(pk=order_id)
+                .first()
+            )
+            if locked is None:
+                continue
+            is_expired, is_no_show, reason = _is_order_past_deadline(locked, reference_now)
+            if not is_expired:
+                continue
+            _, suspension = _apply_expiration_to_locked_order(
+                locked_order=locked,
+                now=reference_now,
+                reason=reason,
+                counted_as_no_show=is_no_show,
+            )
+            stats["total_expired"] += 1
+            if is_no_show:
+                stats["expired_confirmed"] += 1
+            else:
+                stats["expired_pending"] += 1
+            if suspension is not None:
+                stats["suspensions_created"] += 1
+
+    return stats
 
 
 def compute_pickup_deadline(
@@ -416,6 +547,41 @@ def create_order(
             actor=locked_customer,
         )
 
+        create_notification(
+            recipient=fresh_depot.manager,
+            notification_type=NotificationType.ORDER_CREATED,
+            title=f"Nouvelle commande {order.reference}",
+            body=(
+                f"{locked_customer.full_name} demande {quantity}× {fresh_product.brand.name} "
+                f"{fresh_product.capacity_kg} kg ({line_total} FCFA). "
+                f"Répondez sous {cfg.order_response_timeout_minutes} min."
+            ),
+            data={
+                "order_id": str(order.pk),
+                "order_reference": order.reference,
+                "url": "/depot/orders",
+            },
+            order=order,
+            dedup_key=f"order:{order.pk}:created:depot",
+        )
+        create_notification(
+            recipient=locked_customer,
+            notification_type=NotificationType.ORDER_CREATED,
+            title=f"Commande {order.reference} envoyée",
+            body=(
+                f"Votre commande chez {fresh_depot.name} ({quantity}× {fresh_product.brand.name} "
+                f"{fresh_product.capacity_kg} kg, {line_total} FCFA) attend la confirmation du dépôt "
+                f"sous {cfg.order_response_timeout_minutes} min."
+            ),
+            data={
+                "order_id": str(order.pk),
+                "order_reference": order.reference,
+                "url": "/orders",
+            },
+            order=order,
+            dedup_key=f"order:{order.pk}:created:customer",
+        )
+
         return order
 
 
@@ -431,7 +597,7 @@ def accept_order(
     expired_now = False
 
     with transaction.atomic():
-        locked = Order.objects.select_for_update().select_related("depot").get(pk=order.pk)
+        locked = Order.objects.select_for_update().select_related("depot", "customer").get(pk=order.pk)
         if depot is not None and locked.depot_id != depot.pk:
             raise NotFoundDomainError("Commande introuvable.", code="NOT_FOUND")
         assert_depot_editable(locked.depot)
@@ -479,6 +645,25 @@ def accept_order(
                     actor=actor,
                     reason="Commande acceptée par le dépôt.",
                 )
+
+                deadline_hhmm = pickup_deadline.astimezone(ZoneInfo(cfg.timezone)).strftime("%H:%M")
+                create_notification(
+                    recipient=locked.customer,
+                    notification_type=NotificationType.ORDER_CONFIRMED,
+                    title=f"Commande {locked.reference} confirmée",
+                    body=(
+                        f"{locked.depot.name} a confirmé votre commande. "
+                        f"Votre bouteille est prête au retrait jusqu'à {deadline_hhmm}."
+                    ),
+                    data={
+                        "order_id": str(locked.pk),
+                        "order_reference": locked.reference,
+                        "pickup_deadline_at": pickup_deadline.isoformat(),
+                        "url": "/orders",
+                    },
+                    order=locked,
+                    dedup_key=f"order:{locked.pk}:confirmed:customer",
+                )
                 return locked
         else:
             raise ConflictDomainError(
@@ -515,7 +700,7 @@ def refuse_order(
     expired_now = False
 
     with transaction.atomic():
-        locked = Order.objects.select_for_update().select_related("depot").get(pk=order.pk)
+        locked = Order.objects.select_for_update().select_related("depot", "customer").get(pk=order.pk)
         if depot is not None and locked.depot_id != depot.pk:
             raise NotFoundDomainError("Commande introuvable.", code="NOT_FOUND")
         assert_depot_editable(locked.depot)
@@ -548,6 +733,19 @@ def refuse_order(
                     actor=actor,
                     reason=f"Refus commande {locked.reference} : {clean_reason}",
                 )
+                create_notification(
+                    recipient=locked.customer,
+                    notification_type=NotificationType.ORDER_REFUSED,
+                    title=f"Commande {locked.reference} refusée",
+                    body=f"{locked.depot.name} a refusé votre commande. Motif : {clean_reason}",
+                    data={
+                        "order_id": str(locked.pk),
+                        "order_reference": locked.reference,
+                        "url": "/orders",
+                    },
+                    order=locked,
+                    dedup_key=f"order:{locked.pk}:refused:customer",
+                )
                 return locked
         else:
             raise ConflictDomainError(
@@ -577,7 +775,11 @@ def cancel_order_by_customer(
     expired_now = False
 
     with transaction.atomic():
-        locked = Order.objects.select_for_update().get(pk=order.pk)
+        locked = (
+            Order.objects.select_for_update()
+            .select_related("depot", "depot__manager", "customer")
+            .get(pk=order.pk)
+        )
         if locked.customer_id != customer.pk:
             raise NotFoundDomainError("Commande introuvable.", code="NOT_FOUND")
 
@@ -621,6 +823,22 @@ def cancel_order_by_customer(
                     actor=customer,
                     reason=clean_reason or f"Annulation client commande {locked.reference}",
                 )
+                create_notification(
+                    recipient=locked.depot.manager,
+                    notification_type=NotificationType.ORDER_CANCELLED,
+                    title=f"Commande {locked.reference} annulée par le client",
+                    body=(
+                        f"{customer.full_name} a annulé sa commande {locked.reference}. "
+                        "Le stock réservé a été libéré."
+                    ),
+                    data={
+                        "order_id": str(locked.pk),
+                        "order_reference": locked.reference,
+                        "url": "/depot/orders",
+                    },
+                    order=locked,
+                    dedup_key=f"order:{locked.pk}:cancelled:depot",
+                )
                 return locked
         else:
             raise ConflictDomainError(
@@ -657,7 +875,7 @@ def cancel_order_non_conformity(
     expired_now = False
 
     with transaction.atomic():
-        locked = Order.objects.select_for_update().select_related("depot").get(pk=order.pk)
+        locked = Order.objects.select_for_update().select_related("depot", "customer").get(pk=order.pk)
         if depot is not None and locked.depot_id != depot.pk:
             raise NotFoundDomainError("Commande introuvable.", code="NOT_FOUND")
         assert_depot_editable(locked.depot)
@@ -700,6 +918,22 @@ def cancel_order_non_conformity(
                     order=locked,
                     actor=actor,
                     reason=f"Non-conformité bouteille vide ({locked.reference}) : {clean_reason}",
+                )
+                create_notification(
+                    recipient=locked.customer,
+                    notification_type=NotificationType.ORDER_CANCELLED,
+                    title=f"Commande {locked.reference} annulée",
+                    body=(
+                        f"{locked.depot.name} a annulé le retrait pour non-conformité de la bouteille "
+                        f"vide. Motif : {clean_reason}"
+                    ),
+                    data={
+                        "order_id": str(locked.pk),
+                        "order_reference": locked.reference,
+                        "url": "/orders",
+                    },
+                    order=locked,
+                    dedup_key=f"order:{locked.pk}:non_conformity:customer",
                 )
                 return locked
         else:
@@ -750,7 +984,7 @@ def complete_pickup(
     with transaction.atomic():
         locked = (
             Order.objects.select_for_update()
-            .select_related("depot")
+            .select_related("depot", "customer")
             .prefetch_related("items", "items__product", "items__exchange_brand")
             .get(pk=order.pk)
         )
@@ -824,6 +1058,22 @@ def complete_pickup(
                     to_status=OrderStatus.PICKED_UP,
                     actor=actor,
                     reason=f"Retrait validé ({payment_method}).",
+                )
+                create_notification(
+                    recipient=locked.customer,
+                    notification_type=NotificationType.ORDER_PICKED_UP,
+                    title=f"Retrait confirmé ({locked.reference})",
+                    body=(
+                        f"Votre commande {locked.reference} chez {locked.depot.name} a été remise "
+                        f"et réglée ({effective_received} FCFA)."
+                    ),
+                    data={
+                        "order_id": str(locked.pk),
+                        "order_reference": locked.reference,
+                        "url": "/orders",
+                    },
+                    order=locked,
+                    dedup_key=f"order:{locked.pk}:picked_up:customer",
                 )
                 return locked
         else:

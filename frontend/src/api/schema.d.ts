@@ -166,6 +166,26 @@ export interface paths {
         patch: operations["depot_partial_update"];
         trace?: never;
     };
+    "/api/v1/depot/metrics/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consulter les indicateurs simples d'activité du dépôt sur une fenêtre glissante
+         * @description Empêche toute mise en cache HTTP des réponses authentifiées ou sensibles.
+         */
+        get: operations["depot_metrics_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/depot/offers/": {
         parameters: {
             query?: never;
@@ -513,6 +533,150 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notifications/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lister les notifications in-app de l'utilisateur connecté
+         * @description Empêche toute mise en cache HTTP des réponses authentifiées ou sensibles.
+         */
+        get: operations["notifications_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/{notification_id}/read/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Marquer une notification comme lue (idempotent)
+         * @description Empêche toute mise en cache HTTP des réponses authentifiées ou sensibles.
+         */
+        post: operations["notifications_read_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/push-config/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Récupérer la configuration publique Web Push (clé VAPID publique)
+         * @description Empêche toute mise en cache HTTP des réponses authentifiées ou sensibles.
+         */
+        get: operations["notifications_push_config_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/push-subscriptions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lister les abonnements Web Push actifs de l'utilisateur connecté
+         * @description Empêche toute mise en cache HTTP des réponses authentifiées ou sensibles.
+         */
+        get: operations["notifications_push_subscriptions_list"];
+        put?: never;
+        /**
+         * Enregistrer ou réactiver un abonnement Web Push navigateur
+         * @description Empêche toute mise en cache HTTP des réponses authentifiées ou sensibles.
+         */
+        post: operations["notifications_push_subscriptions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/push-subscriptions/{subscription_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Supprimer un abonnement Web Push de l'utilisateur connecté
+         * @description Empêche toute mise en cache HTTP des réponses authentifiées ou sensibles.
+         */
+        delete: operations["notifications_push_subscriptions_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/read-all/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Marquer toutes les notifications non lues comme lues
+         * @description Empêche toute mise en cache HTTP des réponses authentifiées ou sensibles.
+         */
+        post: operations["notifications_read_all_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/unread-count/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Compter les notifications non lues de l'utilisateur connecté
+         * @description Empêche toute mise en cache HTTP des réponses authentifiées ou sensibles.
+         */
+        get: operations["notifications_unread_count_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders/": {
         parameters: {
             query?: never;
@@ -676,6 +840,20 @@ export interface components {
             readonly created_at: string;
             /** Format: date-time */
             readonly updated_at: string;
+        };
+        DepotMetrics: {
+            readonly window_days: number;
+            readonly total_orders: number;
+            readonly pending_orders: number;
+            readonly confirmed_orders: number;
+            readonly picked_up_orders: number;
+            readonly refused_orders: number;
+            readonly cancelled_orders: number;
+            readonly expired_no_response_orders: number;
+            readonly expired_no_pickup_orders: number;
+            /** Format: double */
+            readonly expiration_rate_percent: number;
+            readonly completed_revenue_fcfa: number;
         };
         DepotOrder: {
             /** Format: uuid */
@@ -854,6 +1032,37 @@ export interface components {
          * @enum {string}
          */
         ManagedProductProposalStatusEnum: "PENDING" | "APPROVED" | "REJECTED";
+        MarkAllNotificationsReadResponse: {
+            readonly marked_count: number;
+        };
+        Notification: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly notification_type: components["schemas"]["NotificationTypeEnum"];
+            readonly title: string;
+            readonly body: string;
+            readonly data: unknown;
+            /** Format: uuid */
+            readonly order_id: string | null;
+            readonly is_read: boolean;
+            /** Format: date-time */
+            readonly read_at: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `ORDER_CREATED` - Nouvelle commande reçue
+         *     * `ORDER_CONFIRMED` - Commande confirmée
+         *     * `ORDER_REFUSED` - Commande refusée
+         *     * `ORDER_CANCELLED` - Commande annulée
+         *     * `ORDER_PICKED_UP` - Retrait confirmé
+         *     * `ORDER_EXPIRED_NO_RESPONSE` - Commande expirée sans réponse
+         *     * `ORDER_EXPIRED_NO_PICKUP` - Commande expirée sans retrait
+         *     * `CUSTOMER_SUSPENDED` - Compte temporairement suspendu
+         *     * `CUSTOMER_SUSPENSION_LIFTED` - Suspension levée
+         * @enum {string}
+         */
+        NotificationTypeEnum: "ORDER_CREATED" | "ORDER_CONFIRMED" | "ORDER_REFUSED" | "ORDER_CANCELLED" | "ORDER_PICKED_UP" | "ORDER_EXPIRED_NO_RESPONSE" | "ORDER_EXPIRED_NO_PICKUP" | "CUSTOMER_SUSPENDED" | "CUSTOMER_SUSPENSION_LIFTED";
         /**
          * @description * `REFILL` - Recharge
          *     * `EXCHANGE` - Échange
@@ -1022,6 +1231,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["ManagedProductProposal"][];
         };
+        PaginatedNotificationList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Notification"][];
+        };
         PaginatedProductList: {
             /** @example 123 */
             count: number;
@@ -1051,6 +1275,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["PublicDepotList"][];
+        };
+        PaginatedPushSubscriptionList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["PushSubscription"][];
         };
         PaginatedStockMovementList: {
             /** @example 123 */
@@ -1229,6 +1468,31 @@ export interface components {
             /** Format: date-time */
             server_now: string;
         };
+        PushConfig: {
+            readonly enabled: boolean;
+            readonly vapid_public_key: string;
+        };
+        /** @description Projection sûre d'un abonnement Web Push (n'expose jamais p256dh ni auth). */
+        PushSubscription: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uri */
+            readonly endpoint: string;
+            readonly user_agent: string;
+            readonly is_active: boolean;
+            /** Format: date-time */
+            readonly last_used_at: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        PushSubscriptionCreateRequestRequest: {
+            /** Format: uri */
+            endpoint: string;
+            p256dh: string;
+            auth: string;
+            /** @default  */
+            user_agent: string;
+        };
         /**
          * @description * `NO_SHOW_THRESHOLD` - Seuil de retraits non effectués dépassé
          *     * `MANUAL` - Suspension manuelle
@@ -1312,6 +1576,9 @@ export interface components {
         };
         TokenRefreshResponse: {
             access_token: string;
+        };
+        UnreadNotificationCount: {
+            readonly unread_count: number;
         };
         UserMe: {
             /** Format: uuid */
@@ -1654,6 +1921,51 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ManagedDepot"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    depot_metrics_retrieve: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepotMetrics"];
                 };
             };
             400: {
@@ -2787,6 +3099,274 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthCheck"];
+                };
+            };
+        };
+    };
+    notifications_list: {
+        parameters: {
+            query?: {
+                is_read?: boolean;
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedNotificationList"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    notifications_read_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notification_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Notification"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    notifications_push_config_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushConfig"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    notifications_push_subscriptions_list: {
+        parameters: {
+            query?: {
+                /** @description Un numéro de page de l'ensemble des résultats. */
+                page?: number;
+                /** @description Nombre de résultats à retourner par page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPushSubscriptionList"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    notifications_push_subscriptions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushSubscriptionCreateRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PushSubscriptionCreateRequestRequest"];
+                "multipart/form-data": components["schemas"]["PushSubscriptionCreateRequestRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushSubscription"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    notifications_push_subscriptions_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subscription_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    notifications_read_all_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarkAllNotificationsReadResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    notifications_unread_count_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnreadNotificationCount"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
         };

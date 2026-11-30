@@ -340,6 +340,50 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiError'
           description: ''
+  /api/v1/depot/metrics/:
+    get:
+      operationId: depot_metrics_retrieve
+      description: Empêche toute mise en cache HTTP des réponses authentifiées ou
+        sensibles.
+      summary: Consulter les indicateurs simples d'activité du dépôt sur une fenêtre
+        glissante
+      parameters:
+      - in: query
+        name: days
+        schema:
+          type: integer
+          maximum: 365
+          minimum: 1
+          default: 30
+      tags:
+      - Depot Orders
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DepotMetrics'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: ''
   /api/v1/depot/offers/:
     get:
       operationId: depot_offers_list
@@ -1490,6 +1534,265 @@ paths:
               schema:
                 $ref: '#/components/schemas/HealthCheck'
           description: ''
+  /api/v1/notifications/:
+    get:
+      operationId: notifications_list
+      description: Empêche toute mise en cache HTTP des réponses authentifiées ou
+        sensibles.
+      summary: Lister les notifications in-app de l'utilisateur connecté
+      parameters:
+      - in: query
+        name: is_read
+        schema:
+          type: boolean
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      tags:
+      - Notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNotificationList'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: ''
+  /api/v1/notifications/{notification_id}/read/:
+    post:
+      operationId: notifications_read_create
+      description: Empêche toute mise en cache HTTP des réponses authentifiées ou
+        sensibles.
+      summary: Marquer une notification comme lue (idempotent)
+      parameters:
+      - in: path
+        name: notification_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: ''
+  /api/v1/notifications/push-config/:
+    get:
+      operationId: notifications_push_config_retrieve
+      description: Empêche toute mise en cache HTTP des réponses authentifiées ou
+        sensibles.
+      summary: Récupérer la configuration publique Web Push (clé VAPID publique)
+      tags:
+      - Notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PushConfig'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: ''
+  /api/v1/notifications/push-subscriptions/:
+    get:
+      operationId: notifications_push_subscriptions_list
+      description: Empêche toute mise en cache HTTP des réponses authentifiées ou
+        sensibles.
+      summary: Lister les abonnements Web Push actifs de l'utilisateur connecté
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      tags:
+      - Notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPushSubscriptionList'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: ''
+    post:
+      operationId: notifications_push_subscriptions_create
+      description: Empêche toute mise en cache HTTP des réponses authentifiées ou
+        sensibles.
+      summary: Enregistrer ou réactiver un abonnement Web Push navigateur
+      tags:
+      - Notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PushSubscriptionCreateRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PushSubscriptionCreateRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PushSubscriptionCreateRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PushSubscription'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: ''
+  /api/v1/notifications/push-subscriptions/{subscription_id}/:
+    delete:
+      operationId: notifications_push_subscriptions_destroy
+      description: Empêche toute mise en cache HTTP des réponses authentifiées ou
+        sensibles.
+      summary: Supprimer un abonnement Web Push de l'utilisateur connecté
+      parameters:
+      - in: path
+        name: subscription_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: ''
+  /api/v1/notifications/read-all/:
+    post:
+      operationId: notifications_read_all_create
+      description: Empêche toute mise en cache HTTP des réponses authentifiées ou
+        sensibles.
+      summary: Marquer toutes les notifications non lues comme lues
+      tags:
+      - Notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarkAllNotificationsReadResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: ''
+  /api/v1/notifications/unread-count/:
+    get:
+      operationId: notifications_unread_count_retrieve
+      description: Empêche toute mise en cache HTTP des réponses authentifiées ou
+        sensibles.
+      summary: Compter les notifications non lues de l'utilisateur connecté
+      tags:
+      - Notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnreadNotificationCount'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: ''
   /api/v1/orders/:
     get:
       operationId: orders_list
@@ -1944,6 +2247,55 @@ components:
       - status_reason
       - total_amount
       - updated_at
+    DepotMetrics:
+      type: object
+      properties:
+        window_days:
+          type: integer
+          readOnly: true
+        total_orders:
+          type: integer
+          readOnly: true
+        pending_orders:
+          type: integer
+          readOnly: true
+        confirmed_orders:
+          type: integer
+          readOnly: true
+        picked_up_orders:
+          type: integer
+          readOnly: true
+        refused_orders:
+          type: integer
+          readOnly: true
+        cancelled_orders:
+          type: integer
+          readOnly: true
+        expired_no_response_orders:
+          type: integer
+          readOnly: true
+        expired_no_pickup_orders:
+          type: integer
+          readOnly: true
+        expiration_rate_percent:
+          type: number
+          format: double
+          readOnly: true
+        completed_revenue_fcfa:
+          type: integer
+          readOnly: true
+      required:
+      - cancelled_orders
+      - completed_revenue_fcfa
+      - confirmed_orders
+      - expiration_rate_percent
+      - expired_no_pickup_orders
+      - expired_no_response_orders
+      - pending_orders
+      - picked_up_orders
+      - refused_orders
+      - total_orders
+      - window_days
     DepotOrder:
       type: object
       properties:
@@ -2449,6 +2801,82 @@ components:
         * `PENDING` - En attente
         * `APPROVED` - Approuvée
         * `REJECTED` - Refusée
+    MarkAllNotificationsReadResponse:
+      type: object
+      properties:
+        marked_count:
+          type: integer
+          readOnly: true
+      required:
+      - marked_count
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        notification_type:
+          allOf:
+          - $ref: '#/components/schemas/NotificationTypeEnum'
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        body:
+          type: string
+          readOnly: true
+        data:
+          readOnly: true
+        order_id:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        is_read:
+          type: boolean
+          readOnly: true
+        read_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - body
+      - created_at
+      - data
+      - id
+      - is_read
+      - notification_type
+      - order_id
+      - read_at
+      - title
+    NotificationTypeEnum:
+      enum:
+      - ORDER_CREATED
+      - ORDER_CONFIRMED
+      - ORDER_REFUSED
+      - ORDER_CANCELLED
+      - ORDER_PICKED_UP
+      - ORDER_EXPIRED_NO_RESPONSE
+      - ORDER_EXPIRED_NO_PICKUP
+      - CUSTOMER_SUSPENDED
+      - CUSTOMER_SUSPENSION_LIFTED
+      type: string
+      description: |-
+        * `ORDER_CREATED` - Nouvelle commande reçue
+        * `ORDER_CONFIRMED` - Commande confirmée
+        * `ORDER_REFUSED` - Commande refusée
+        * `ORDER_CANCELLED` - Commande annulée
+        * `ORDER_PICKED_UP` - Retrait confirmé
+        * `ORDER_EXPIRED_NO_RESPONSE` - Commande expirée sans réponse
+        * `ORDER_EXPIRED_NO_PICKUP` - Commande expirée sans retrait
+        * `CUSTOMER_SUSPENDED` - Compte temporairement suspendu
+        * `CUSTOMER_SUSPENSION_LIFTED` - Suspension levée
     OperationTypeEnum:
       enum:
       - REFILL
@@ -2804,6 +3232,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ManagedProductProposal'
+    PaginatedNotificationList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
     PaginatedProductList:
       type: object
       required:
@@ -2850,6 +3301,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PublicDepotList'
+    PaginatedPushSubscriptionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PushSubscription'
     PaginatedStockMovementList:
       type: object
       required:
@@ -3317,6 +3791,77 @@ components:
       - server_now
       - suspension_duration_days
       - timezone
+    PushConfig:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          readOnly: true
+        vapid_public_key:
+          type: string
+          readOnly: true
+      required:
+      - enabled
+      - vapid_public_key
+    PushSubscription:
+      type: object
+      description: Projection sûre d'un abonnement Web Push (n'expose jamais p256dh
+        ni auth).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        endpoint:
+          type: string
+          format: uri
+          readOnly: true
+        user_agent:
+          type: string
+          readOnly: true
+        is_active:
+          type: boolean
+          readOnly: true
+        last_used_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - endpoint
+      - id
+      - is_active
+      - last_used_at
+      - user_agent
+    PushSubscriptionCreateRequestRequest:
+      type: object
+      properties:
+        endpoint:
+          type: string
+          format: uri
+          minLength: 1
+          maxLength: 500
+        p256dh:
+          type: string
+          minLength: 1
+          maxLength: 255
+        auth:
+          type: string
+          minLength: 1
+          maxLength: 255
+        user_agent:
+          type: string
+          default: ''
+          maxLength: 255
+      required:
+      - auth
+      - endpoint
+      - p256dh
     ReasonEnum:
       enum:
       - NO_SHOW_THRESHOLD
@@ -3529,6 +4074,14 @@ components:
           type: string
       required:
       - access_token
+    UnreadNotificationCount:
+      type: object
+      properties:
+        unread_count:
+          type: integer
+          readOnly: true
+      required:
+      - unread_count
     UserMe:
       type: object
       properties:
