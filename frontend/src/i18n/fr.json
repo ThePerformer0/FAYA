@@ -421,7 +421,68 @@
       "acceptedNotice": "Commande confirmée. Le client a été informé de l'heure limite de retrait.",
       "refusedNotice": "Commande refusée et stock libéré.",
       "pickedUpNotice": "Retrait enregistré, paiement validé et stock mis à jour.",
-      "nonConformityNotice": "Commande annulée pour non-conformité et stock libéré."
+      "nonConformityNotice": "Commande annulée pour non-conformité et stock libéré.",
+      "metrics": {
+        "title": "Activité du dépôt",
+        "window7": "7 jours",
+        "window30": "30 jours",
+        "pickedUp": "Retirées",
+        "revenue": "Encaissé",
+        "expirationRate": "Taux expiration",
+        "noResponseDetail": "{{count}} sans réponse",
+        "noShowCount": "Retraits manqués",
+        "totalOrders": "{{count}} commandes"
+      }
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "navLabel": "Notifications",
+    "filterLabel": "Filtrer les notifications",
+    "filters": {
+      "ALL": "Toutes",
+      "UNREAD": "Non lues",
+      "READ": "Lues"
+    },
+    "markAllRead": "Tout marquer lu",
+    "markRead": "Marquer lu",
+    "openDetails": "Voir",
+    "unreadDot": "Non lue",
+    "emptyTitle": "Aucune notification pour le moment",
+    "emptyBody": "Vous retrouverez ici chaque confirmation, refus, retrait ou alerte importante liée à vos commandes.",
+    "emptyUnreadTitle": "Tout est à jour",
+    "emptyUnreadBody": "Vous n'avez aucune notification non lue.",
+    "types": {
+      "ORDER_CREATED": "Nouvelle commande",
+      "ORDER_CONFIRMED": "Commande confirmée",
+      "ORDER_REFUSED": "Commande refusée",
+      "ORDER_CANCELLED": "Commande annulée",
+      "ORDER_PICKED_UP": "Retrait confirmé",
+      "ORDER_EXPIRED_NO_RESPONSE": "Expirée sans réponse",
+      "ORDER_EXPIRED_NO_PICKUP": "Expirée sans retrait",
+      "CUSTOMER_SUSPENDED": "Suspension temporaire",
+      "CUSTOMER_SUSPENSION_LIFTED": "Suspension levée"
+    },
+    "push": {
+      "title": "Alertes push sur cet appareil",
+      "optInBody": "Recevez une alerte instantanée dès qu'un dépôt répond ou avant la fin du délai de retrait. L'application reste pleinement utilisable sans push.",
+      "activeBody": "Alertes push actives ({{count}} appareil enregistré).",
+      "enableAction": "Activer le push",
+      "disableAction": "Désactiver",
+      "unsupported": "Ce navigateur ne prend pas en charge les notifications push. Vos alertes restent disponibles ici dans l'application.",
+      "serverDisabled": "Les notifications push navigateur ne sont pas encore activées sur ce serveur. Vos alertes restent visibles ici en temps réel.",
+      "deniedHelp": "Les notifications sont bloquées dans les réglages de votre navigateur. Vous pouvez les réautoriser depuis l'icône du cadenas dans la barre d'adresse.",
+      "swUnavailable": "Le service worker push n'est pas actif dans cet environnement. Les notifications dans l'application continuent de fonctionner normalement.",
+      "enabledSuccess": "Alertes push activées sur cet appareil.",
+      "disabledSuccess": "Alertes push désactivées sur cet appareil.",
+      "subscribeError": "Impossible d'activer les notifications push sur cet appareil."
+    }
+  },
+  "suspension": {
+    "title": "Commandes temporairement suspendues",
+    "noShowBody": "Suite à 3 retraits non effectués sur 30 jours, vous ne pouvez plus passer de commande jusqu'au {{date}} à {{time}}.",
+    "manualBody": "Votre compte ne peut temporairement plus passer de commande jusqu'au {{date}} à {{time}}.",
+    "browsingAllowed": "Vous pouvez toujours rechercher des dépôts, comparer les prix et consulter les horaires.",
+    "checkoutBlocked": "Commandes suspendues jusqu'au {{date}} à {{time}}."
   }
 }

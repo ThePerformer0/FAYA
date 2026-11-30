@@ -421,7 +421,68 @@
       "acceptedNotice": "Order confirmed. The customer has been given the pickup deadline.",
       "refusedNotice": "Order refused and stock released.",
       "pickedUpNotice": "Pickup recorded, payment saved and stock updated.",
-      "nonConformityNotice": "Order cancelled for mismatch and stock released."
+      "nonConformityNotice": "Order cancelled for mismatch and stock released.",
+      "metrics": {
+        "title": "Store activity",
+        "window7": "7 days",
+        "window30": "30 days",
+        "pickedUp": "Picked up",
+        "revenue": "Revenue",
+        "expirationRate": "Expiry rate",
+        "noResponseDetail": "{{count}} unanswered",
+        "noShowCount": "Missed pickups",
+        "totalOrders": "{{count}} orders"
+      }
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "navLabel": "Notifications",
+    "filterLabel": "Filter notifications",
+    "filters": {
+      "ALL": "All",
+      "UNREAD": "Unread",
+      "READ": "Read"
+    },
+    "markAllRead": "Mark all read",
+    "markRead": "Mark read",
+    "openDetails": "View",
+    "unreadDot": "Unread",
+    "emptyTitle": "No notifications yet",
+    "emptyBody": "Every confirmation, refusal, pickup update or important account alert will appear here.",
+    "emptyUnreadTitle": "You are all caught up",
+    "emptyUnreadBody": "You have no unread notifications.",
+    "types": {
+      "ORDER_CREATED": "New order",
+      "ORDER_CONFIRMED": "Order confirmed",
+      "ORDER_REFUSED": "Order refused",
+      "ORDER_CANCELLED": "Order cancelled",
+      "ORDER_PICKED_UP": "Pickup completed",
+      "ORDER_EXPIRED_NO_RESPONSE": "Expired without reply",
+      "ORDER_EXPIRED_NO_PICKUP": "Expired without pickup",
+      "CUSTOMER_SUSPENDED": "Temporary suspension",
+      "CUSTOMER_SUSPENSION_LIFTED": "Suspension lifted"
+    },
+    "push": {
+      "title": "Push alerts on this device",
+      "optInBody": "Get instant alerts when a store replies or before your pickup deadline. Faya stays fully usable without push.",
+      "activeBody": "Push alerts enabled ({{count}} registered device).",
+      "enableAction": "Enable push",
+      "disableAction": "Disable",
+      "unsupported": "This browser does not support push notifications. Your alerts remain available right here in the app.",
+      "serverDisabled": "Browser push is not enabled on this server yet. Your in-app alerts remain active in real time.",
+      "deniedHelp": "Notifications are blocked in your browser settings. You can re-enable them from the address bar permissions menu.",
+      "swUnavailable": "Push service worker is not active in this environment. In-app notifications continue to work normally.",
+      "enabledSuccess": "Push alerts enabled on this device.",
+      "disabledSuccess": "Push alerts disabled on this device.",
+      "subscribeError": "Could not enable push alerts on this device."
+    }
+  },
+  "suspension": {
+    "title": "Ordering temporarily paused",
+    "noShowBody": "After 3 missed pickups in 30 days, placing new orders is paused until {{date}} at {{time}}.",
+    "manualBody": "Your account is temporarily paused from placing new orders until {{date}} at {{time}}.",
+    "browsingAllowed": "You can still search stores, compare prices and check opening hours.",
+    "checkoutBlocked": "Ordering paused until {{date}} at {{time}}."
   }
 }

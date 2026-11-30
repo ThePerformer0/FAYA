@@ -29,6 +29,7 @@ import {
   useAcceptDepotOrder,
   useCancelNonConformityOrder,
   useCountdown,
+  useDepotMetrics,
   useDepotOrders,
   usePickupDepotOrder,
   useRefuseDepotOrder,
@@ -215,9 +216,11 @@ export function PortalOrdersPage() {
   const canMutate = depot.is_editable && isOnline;
 
   const [tab, setTab] = useState<QueueTab>("PENDING");
+  const [metricsDays, setMetricsDays] = useState<7 | 30>(30);
   const [flashMessage, setFlashMessage] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
+  const metricsQuery = useDepotMetrics({ days: metricsDays });
   const pendingQuery = useDepotOrders({ status: "PENDING" });
   const confirmedQuery = useDepotOrders({ status: "CONFIRMED" });
   const allQuery = useDepotOrders({ enabled: tab === "ALL" });
@@ -319,9 +322,104 @@ export function PortalOrdersPage() {
   };
 
   const pickupItem = pickupTarget?.items[0] ?? null;
+  const metrics = metricsQuery.data;
 
   return (
     <div className="space-y-4">
+      {/* Bandeau indicateurs simples du dépôt (7 j / 30 j) */}
+      <section aria-label={t("depotPortal.orders.metrics.title")} className="bg-card">
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-price-band px-4 py-2.5">
+          <div className="flex items-baseline gap-2">
+            <h2 className="font-display text-sm font-bold uppercase tracking-[0.5px] text-text">
+              {t("depotPortal.orders.metrics.title")}
+            </h2>
+            {metrics && (
+              <span className="font-mono text-xs tabular text-text-secondary">
+                {t("depotPortal.orders.metrics.totalOrders", { count: metrics.total_orders })}
+              </span>
+            )}
+          </div>
+          <div className="inline-flex gap-1 rounded-sm bg-surface-muted p-0.5">
+            {([7, 30] as const).map((daysOption) => (
+              <button
+                key={daysOption}
+                type="button"
+                onClick={() => setMetricsDays(daysOption)}
+                className={`min-h-8 rounded-sm px-2.5 text-xs font-bold transition-colors duration-150 ${
+                  metricsDays === daysOption
+                    ? "bg-ink-900 text-text-inverse"
+                    : "text-text-secondary hover:text-text"
+                }`}
+              >
+                {daysOption === 7
+                  ? t("depotPortal.orders.metrics.window7")
+                  : t("depotPortal.orders.metrics.window30")}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {metricsQuery.isLoading && !metrics ? (
+          <div className="grid grid-cols-2 gap-px bg-divider sm:grid-cols-4">
+            <div className="h-20 bg-card animate-skeleton" />
+            <div className="h-20 bg-card animate-skeleton" />
+            <div className="h-20 bg-card animate-skeleton" />
+            <div className="h-20 bg-card animate-skeleton" />
+          </div>
+        ) : metrics ? (
+          <div className="grid grid-cols-2 gap-px bg-divider sm:grid-cols-4">
+            <div className="border-l-4 border-open bg-card px-3.5 py-3">
+              <p className="text-[11px] font-bold uppercase tracking-[0.4px] text-text-secondary">
+                {t("depotPortal.orders.metrics.pickedUp")}
+              </p>
+              <p className="mt-1 font-mono text-xl font-bold tabular text-text">
+                {metrics.picked_up_orders}
+              </p>
+            </div>
+
+            <div className="border-l-4 border-ink-900 bg-card px-3.5 py-3">
+              <p className="text-[11px] font-bold uppercase tracking-[0.4px] text-text-secondary">
+                {t("depotPortal.orders.metrics.revenue")}
+              </p>
+              <p className="mt-1 font-mono text-lg font-bold tabular text-text-brand">
+                {formatFcfa(metrics.completed_revenue_fcfa, i18n.language)}
+              </p>
+            </div>
+
+            <div
+              className={`border-l-4 bg-card px-3.5 py-3 ${
+                metrics.expiration_rate_percent >= 15 ? "border-danger" : "border-ink-400"
+              }`}
+            >
+              <p className="text-[11px] font-bold uppercase tracking-[0.4px] text-text-secondary">
+                {t("depotPortal.orders.metrics.expirationRate")}
+              </p>
+              <p
+                className={`mt-1 font-mono text-xl font-bold tabular ${
+                  metrics.expiration_rate_percent >= 15 ? "text-danger" : "text-text"
+                }`}
+              >
+                {metrics.expiration_rate_percent}%
+              </p>
+              <p className="text-[11px] text-text-muted">
+                {t("depotPortal.orders.metrics.noResponseDetail", {
+                  count: metrics.expired_no_response_orders,
+                })}
+              </p>
+            </div>
+
+            <div className="border-l-4 border-soon bg-card px-3.5 py-3">
+              <p className="text-[11px] font-bold uppercase tracking-[0.4px] text-text-secondary">
+                {t("depotPortal.orders.metrics.noShowCount")}
+              </p>
+              <p className="mt-1 font-mono text-xl font-bold tabular text-text">
+                {metrics.expired_no_pickup_orders}
+              </p>
+            </div>
+          </div>
+        ) : null}
+      </section>
+
       {/* Sous-onglets file d'attente */}
       <div className="grid grid-cols-3 gap-1 rounded-sm bg-surface-muted p-1">
         <button

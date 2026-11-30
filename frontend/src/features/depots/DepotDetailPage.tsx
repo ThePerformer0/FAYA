@@ -23,6 +23,8 @@ import { ApiError } from "../../api/client";
 import {
   formatCapacityKg,
   formatFcfa,
+  formatIsoTimeInPlatformTz,
+  formatShortDate,
   formatTimeHHMM,
 } from "../../design/formatters";
 import { normalizeStoreOpenStatus } from "../../design/statusStyles";
@@ -37,6 +39,7 @@ import {
 } from "../../design/ui";
 import { useNetworkStatus } from "../../shared/NetworkContext";
 import { useAuth } from "../auth/AuthContext";
+import { SuspensionBanner } from "../auth/SuspensionBanner";
 import { useCreateOrder } from "../orders/useOrders";
 import { usePublicSettings } from "../settings/usePublicSettings";
 import { useDepotDetail, type OperationType, type PublicDepotOffer } from "./useDepots";
@@ -314,6 +317,7 @@ export function DepotDetailPage() {
         )}
 
         {/* Informations pratiques posées directement à même le sable */}
+        <SuspensionBanner />
         <dl className="divide-y divide-border text-base">
           <div className="flex items-baseline justify-between gap-4 py-3">
             <dt className="shrink-0 text-xs font-bold uppercase tracking-[0.5px] text-text-secondary">
@@ -480,13 +484,15 @@ export function DepotDetailPage() {
           const needsExchangeBrand = isExchange && !selectedExchangeBrandId;
           const totalAmount = activeOperation ? activeOperation.total_unit_price * safeQty : 0;
 
+          const isCustomerSuspended = Boolean(user?.role === "CUSTOMER" && user.active_suspension);
           const canSubmitOrder =
             Boolean(activeOperation) &&
             isOnline &&
             depot.can_order &&
             stockForSelectedOp >= safeQty &&
             !needsExchangeBrand &&
-            user?.role === "CUSTOMER";
+            user?.role === "CUSTOMER" &&
+            !isCustomerSuspended;
 
           const handleSubmitOrder = async () => {
             if (!activeOperation || !depot) return;
@@ -733,6 +739,15 @@ export function DepotDetailPage() {
               {user && user.role !== "CUSTOMER" && (
                 <p className="border-l-4 border-ink-400 bg-surface-muted px-3 py-2.5 text-xs font-medium text-text-secondary">
                   {t("store.customerAccountOnly")}
+                </p>
+              )}
+
+              {isCustomerSuspended && user?.active_suspension && (
+                <p className="border-l-4 border-danger bg-danger-bg px-3 py-2.5 text-xs font-bold text-danger">
+                  {t("suspension.checkoutBlocked", {
+                    date: formatShortDate(user.active_suspension.ends_at, i18n.language),
+                    time: formatIsoTimeInPlatformTz(user.active_suspension.ends_at),
+                  })}
                 </p>
               )}
 

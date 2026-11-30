@@ -12,6 +12,7 @@ import { useNetworkStatus } from "../../shared/NetworkContext";
 
 export type CustomerOrder = components["schemas"]["CustomerOrder"];
 export type DepotOrder = components["schemas"]["DepotOrder"];
+export type DepotMetrics = components["schemas"]["DepotMetrics"];
 export type OrderItem = components["schemas"]["OrderItem"];
 export type OrderStatus = components["schemas"]["OrderStatusEnum"];
 export type PaymentMethod = components["schemas"]["PaymentMethodEnum"];
@@ -97,6 +98,7 @@ export function useCreateOrder() {
       void queryClient.invalidateQueries({ queryKey: ["orders"] });
       void queryClient.invalidateQueries({ queryKey: ["depots"] });
       void queryClient.invalidateQueries({ queryKey: ["portal", "stocks"] });
+      void queryClient.invalidateQueries({ queryKey: ["notifications"] });
     },
   });
 }
@@ -117,6 +119,7 @@ export function useCancelCustomerOrder() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["orders"] });
       void queryClient.invalidateQueries({ queryKey: ["depots"] });
+      void queryClient.invalidateQueries({ queryKey: ["notifications"] });
     },
   });
 }
@@ -167,6 +170,7 @@ export function useAcceptDepotOrder() {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["orders"] });
+      void queryClient.invalidateQueries({ queryKey: ["notifications"] });
     },
   });
 }
@@ -192,6 +196,7 @@ export function useRefuseDepotOrder() {
       void queryClient.invalidateQueries({ queryKey: ["portal", "stocks"] });
       void queryClient.invalidateQueries({ queryKey: ["portal", "stock-movements"] });
       void queryClient.invalidateQueries({ queryKey: ["depots"] });
+      void queryClient.invalidateQueries({ queryKey: ["notifications"] });
     },
   });
 }
@@ -217,6 +222,7 @@ export function usePickupDepotOrder() {
       void queryClient.invalidateQueries({ queryKey: ["portal", "stocks"] });
       void queryClient.invalidateQueries({ queryKey: ["portal", "stock-movements"] });
       void queryClient.invalidateQueries({ queryKey: ["depots"] });
+      void queryClient.invalidateQueries({ queryKey: ["notifications"] });
     },
   });
 }
@@ -242,7 +248,30 @@ export function useCancelNonConformityOrder() {
       void queryClient.invalidateQueries({ queryKey: ["portal", "stocks"] });
       void queryClient.invalidateQueries({ queryKey: ["portal", "stock-movements"] });
       void queryClient.invalidateQueries({ queryKey: ["depots"] });
+      void queryClient.invalidateQueries({ queryKey: ["notifications"] });
     },
+  });
+}
+
+/* === Indicateurs simples Responsable (/api/v1/depot/metrics/) === */
+
+export function useDepotMetrics(options: { days?: number; enabled?: boolean } = {}) {
+  const { days = 30, enabled = true } = options;
+
+  return useQuery<DepotMetrics>({
+    queryKey: ["orders", "depot-metrics", { days }],
+    enabled,
+    queryFn: async () => {
+      const { data, error, response } = await apiClient.GET("/api/v1/depot/metrics/", {
+        params: { query: { days } },
+      });
+      if (error || !data) {
+        throw extractApiError(error, resolveStatus(response));
+      }
+      return data;
+    },
+    placeholderData: keepPreviousData,
+    staleTime: 20_000,
   });
 }
 

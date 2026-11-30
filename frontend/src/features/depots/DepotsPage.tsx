@@ -18,6 +18,7 @@ import {
   FilterChip,
 } from "../../design/ui";
 import { usePublicSettings } from "../settings/usePublicSettings";
+import { SuspensionBanner } from "../auth/SuspensionBanner";
 import { DepotCard, DepotCardSkeleton } from "./DepotCard";
 import {
   useBrands,
@@ -273,6 +274,7 @@ export function DepotsPage() {
 
       {/* Corps sur fond sable chaud */}
       <div className="mx-auto w-full max-w-4xl flex-1 px-4 pt-3 pb-8 lg:px-6">
+        <SuspensionBanner className="mb-3" />
         <div className="flex items-center justify-between pb-2.5 text-xs text-text-secondary">
           <span className="font-medium">
             {isLoading ? "…" : t("search.resultsCount", { count: totalCount })}

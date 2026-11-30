@@ -7,10 +7,10 @@ import { useNavigate } from "react-router-dom";
 import { z } from "zod";
 
 import { apiClient, extractApiError } from "../../api/client";
-import { formatShortDate } from "../../design/formatters";
 import { Button, ErrorBanner, FilterChip, TextField } from "../../design/ui";
 import { getActiveLanguage, setAppLanguage } from "../../i18n";
 import { useAuth } from "./AuthContext";
+import { SuspensionBanner } from "./SuspensionBanner";
 
 interface ProfileFormValues {
   full_name: string;
@@ -18,7 +18,7 @@ interface ProfileFormValues {
 }
 
 export function ProfilePage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { user, refreshUser, logout } = useAuth();
   const navigate = useNavigate();
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
@@ -81,13 +81,7 @@ export function ProfilePage() {
       </div>
 
       <div className="mx-auto w-full max-w-lg space-y-6 px-4 py-6">
-        {user.active_suspension && (
-          <ErrorBanner
-            message={t("auth.suspensionBanner", {
-              date: formatShortDate(user.active_suspension.ends_at, i18n.language),
-            })}
-          />
-        )}
+        <SuspensionBanner />
 
         {feedback?.type === "err" && <ErrorBanner message={feedback.text} />}
 

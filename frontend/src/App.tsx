@@ -7,6 +7,7 @@ import { ProtectedRoute } from "./features/auth/ProtectedRoute";
 import { RegisterPage } from "./features/auth/RegisterPage";
 import { DepotDetailPage } from "./features/depots/DepotDetailPage";
 import { DepotsPage } from "./features/depots/DepotsPage";
+import { NotificationsPage } from "./features/notifications/NotificationsPage";
 import { OrdersPage } from "./features/orders/OrdersPage";
 import { PortalDepotInfoPage } from "./features/portal/PortalDepotInfoPage";
 import { PortalOffersPage } from "./features/portal/PortalOffersPage";
@@ -31,6 +32,7 @@ export function App() {
 
               <Route element={<ProtectedRoute />}>
                 <Route path="/profile" element={<ProfilePage />} />
+                <Route path="/notifications" element={<NotificationsPage />} />
               </Route>
 
               <Route element={<ProtectedRoute allowedRoles={["DEPOT_MANAGER"]} />}>

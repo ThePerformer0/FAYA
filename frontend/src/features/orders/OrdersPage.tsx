@@ -30,6 +30,7 @@ import {
 } from "../../design/ui";
 import { useNetworkStatus } from "../../shared/NetworkContext";
 import { useAuth } from "../auth/AuthContext";
+import { SuspensionBanner } from "../auth/SuspensionBanner";
 import {
   isActiveOrderStatus,
   orderAccentClass,
@@ -297,6 +298,7 @@ export function OrdersPage() {
       </div>
 
       <div className="mx-auto w-full max-w-xl space-y-6 px-4 py-5">
+        <SuspensionBanner />
         {flashMessage && (
           <div
             role="status"
