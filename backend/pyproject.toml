@@ -16,9 +16,13 @@ dependencies = [
     "argon2-cffi>=23.1",
     "django-environ>=0.12",
     "gunicorn>=23.0",
+    "pillow>=11.0",
 ]
 
 [project.optional-dependencies]
+storage = [
+    "django-storages[s3]>=1.14",
+]
 dev = [
     "pytest>=8.3",
     "pytest-django>=4.10",

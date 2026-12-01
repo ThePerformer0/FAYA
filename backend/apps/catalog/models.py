@@ -83,6 +83,7 @@ class Product(TimeStampedUUIDModel):
     name = models.CharField(max_length=150)
     description = models.TextField(blank=True, default="")
     characteristics = models.JSONField(default=dict, blank=True)
+    image = models.ImageField(upload_to="products/%Y/%m/", blank=True, null=True)
     image_url = models.URLField(blank=True, default="")
     status = models.CharField(
         max_length=20,

@@ -18,10 +18,34 @@ class BrandAdmin(admin.ModelAdmin):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ("name", "brand", "capacity_kg", "product_type", "status_badge", "updated_at")
+    list_display = (
+        "name",
+        "brand",
+        "capacity_kg",
+        "product_type",
+        "status_badge",
+        "image_preview",
+        "updated_at",
+    )
     list_filter = ("status", "brand", "product_type")
     search_fields = ("name", "brand__name", "description")
-    readonly_fields = ("id", "created_at", "updated_at")
+    readonly_fields = ("id", "image_preview", "created_at", "updated_at")
+
+    @admin.display(description="Aperçu")
+    def image_preview(self, obj: Product) -> str:
+        url = ""
+        if obj.image:
+            try:
+                url = obj.image.url
+            except ValueError:
+                url = ""
+        url = url or obj.image_url
+        if not url:
+            return "—"
+        return format_html(
+            '<img src="{}" alt="" style="height:36px;width:36px;object-fit:contain;border-radius:4px;" />',
+            url,
+        )
 
     @admin.display(description="Statut")
     def status_badge(self, obj: Product) -> str:

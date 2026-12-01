@@ -142,6 +142,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/catalog/products/{product_id}/image/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Téléverser et optimiser (WebP) l'image d'un produit du catalogue (Admin)
+         * @description Empêche toute mise en cache HTTP des réponses authentifiées ou sensibles.
+         */
+        post: operations["catalog_products_image_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/depot/": {
         parameters: {
             query?: never;
@@ -508,6 +528,23 @@ export interface paths {
         };
         /** Fiche publique détaillée d'un dépôt actif */
         get: operations["depots_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/geo/geocode/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Géocoder une adresse ou un quartier (façade Photon/Nominatim cachée et rate-limitée) */
+        get: operations["geo_geocode_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -903,6 +940,21 @@ export interface components {
             readonly available_quantity: number;
             /** Format: date-time */
             readonly updated_at: string;
+        };
+        GeocodeResponse: {
+            readonly query: string;
+            readonly provider: string;
+            readonly cached: boolean;
+            readonly results: components["schemas"]["GeocodeResult"][];
+        };
+        GeocodeResult: {
+            readonly label: string;
+            readonly city: string;
+            readonly country: string;
+            /** Format: double */
+            readonly latitude: number;
+            /** Format: double */
+            readonly longitude: number;
         };
         HealthCheck: {
             status: string;
@@ -1369,8 +1421,11 @@ export interface components {
             readonly name: string;
             readonly description: string;
             readonly characteristics: unknown;
-            /** Format: uri */
             readonly image_url: string;
+        };
+        ProductImageUploadRequest: {
+            /** Format: binary */
+            image: string;
         };
         /**
          * @description * `BUTANE` - Butane
@@ -1856,6 +1911,63 @@ export interface operations {
                 };
             };
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    catalog_products_image_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["ProductImageUploadRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Product"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3067,6 +3179,52 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    geo_geocode_retrieve: {
+        parameters: {
+            query: {
+                limit?: number;
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeocodeResponse"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

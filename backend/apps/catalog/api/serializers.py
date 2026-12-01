@@ -2,6 +2,7 @@
 
 from decimal import Decimal
 
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.catalog.models import Brand, Product, ProductType
@@ -16,6 +17,7 @@ class BrandSerializer(serializers.ModelSerializer):
 
 class ProductSerializer(serializers.ModelSerializer):
     brand = BrandSerializer(read_only=True)
+    image_url = serializers.SerializerMethodField()
 
     class Meta:
         model = Product
@@ -30,6 +32,19 @@ class ProductSerializer(serializers.ModelSerializer):
             "image_url",
         )
         read_only_fields = fields
+
+    @extend_schema_field(serializers.CharField())
+    def get_image_url(self, obj: Product) -> str:
+        if obj.image:
+            try:
+                return obj.image.url
+            except ValueError:
+                pass
+        return obj.image_url or ""
+
+
+class ProductImageUploadSerializer(serializers.Serializer):
+    image = serializers.FileField()
 
 
 class ProductFilterQuerySerializer(serializers.Serializer):

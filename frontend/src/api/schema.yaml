@@ -266,6 +266,60 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiError'
           description: ''
+  /api/v1/catalog/products/{product_id}/image/:
+    post:
+      operationId: catalog_products_image_create
+      description: Empêche toute mise en cache HTTP des réponses authentifiées ou
+        sensibles.
+      summary: Téléverser et optimiser (WebP) l'image d'un produit du catalogue (Admin)
+      parameters:
+      - in: path
+        name: product_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Catalog
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductImageUploadRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: ''
   /api/v1/depot/:
     get:
       operationId: depot_retrieve
@@ -1513,6 +1567,55 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiError'
           description: ''
+  /api/v1/geo/geocode/:
+    get:
+      operationId: geo_geocode_retrieve
+      summary: Géocoder une adresse ou un quartier (façade Photon/Nominatim cachée
+        et rate-limitée)
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          maximum: 10
+          minimum: 1
+          default: 5
+      - in: query
+        name: q
+        schema:
+          type: string
+          minLength: 3
+          maxLength: 200
+        required: true
+      tags:
+      - Geo
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GeocodeResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+          description: ''
   /api/v1/health/:
     get:
       operationId: health_retrieve
@@ -2455,6 +2558,54 @@ components:
       - product
       - reserved_quantity
       - updated_at
+    GeocodeResponse:
+      type: object
+      properties:
+        query:
+          type: string
+          readOnly: true
+        provider:
+          type: string
+          readOnly: true
+        cached:
+          type: boolean
+          readOnly: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/GeocodeResult'
+          readOnly: true
+      required:
+      - cached
+      - provider
+      - query
+      - results
+    GeocodeResult:
+      type: object
+      properties:
+        label:
+          type: string
+          readOnly: true
+        city:
+          type: string
+          readOnly: true
+        country:
+          type: string
+          readOnly: true
+        latitude:
+          type: number
+          format: double
+          readOnly: true
+        longitude:
+          type: number
+          format: double
+          readOnly: true
+      required:
+      - city
+      - country
+      - label
+      - latitude
+      - longitude
     HealthCheck:
       type: object
       properties:
@@ -3499,7 +3650,6 @@ components:
           readOnly: true
         image_url:
           type: string
-          format: uri
           readOnly: true
       required:
       - brand
@@ -3510,6 +3660,14 @@ components:
       - image_url
       - name
       - product_type
+    ProductImageUploadRequest:
+      type: object
+      properties:
+        image:
+          type: string
+          format: binary
+      required:
+      - image
     ProductTypeEnum:
       enum:
       - BUTANE

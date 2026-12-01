@@ -4,7 +4,8 @@ from django.db import IntegrityError, transaction
 from django.db.models.functions import Lower
 from django.utils import timezone
 
-from apps.accounts.models import User
+from apps.accounts.models import User, UserRole
+from apps.catalog.media import validate_and_optimize_product_image
 from apps.catalog.models import (
     Brand,
     Product,
@@ -12,7 +13,11 @@ from apps.catalog.models import (
     ProductProposalStatus,
     ProductStatus,
 )
-from apps.core.exceptions import ConflictDomainError, ValidationDomainError
+from apps.core.exceptions import (
+    ConflictDomainError,
+    ForbiddenDomainError,
+    ValidationDomainError,
+)
 from apps.core.services import record_audit_log
 
 
@@ -133,5 +138,43 @@ def reject_product_proposal(
         before_state=before,
         after_state={"status": locked.status},
         reason=locked.review_note,
+    )
+    return locked
+
+
+@transaction.atomic
+def attach_product_image(
+    *,
+    product: Product,
+    uploaded_file,
+    actor: User,
+) -> Product:
+    """Valide, optimise en WebP et enregistre l'image d'un produit catalogue (Admin uniquement)."""
+    if actor.role != UserRole.ADMIN:
+        raise ForbiddenDomainError(
+            "Seul un administrateur peut modifier l'image d'un produit du catalogue.",
+            code="ADMIN_ROLE_REQUIRED",
+        )
+
+    optimized = validate_and_optimize_product_image(uploaded_file)
+
+    locked = Product.objects.select_for_update().select_related("brand").get(pk=product.pk)
+    previous_name = locked.image.name if locked.image else ""
+
+    locked.image.save(optimized.name, optimized, save=False)
+    locked.save(update_fields=["image", "updated_at"])
+
+    if previous_name and previous_name != locked.image.name:
+        storage = locked.image.storage
+        transaction.on_commit(lambda: storage.delete(previous_name))
+
+    record_audit_log(
+        actor=actor,
+        action="PRODUCT_IMAGE_UPDATED",
+        resource_type="Product",
+        resource_id=locked.pk,
+        before_state={"image": previous_name},
+        after_state={"image": locked.image.name},
+        reason="Mise à jour de l'image produit (optimisée WebP).",
     )
     return locked
