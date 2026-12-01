@@ -5,6 +5,7 @@
 
 import {
   IconCurrentLocation,
+  IconMapPin,
   IconSearch,
   IconX,
 } from "@tabler/icons-react";
@@ -17,13 +18,16 @@ import {
   ErrorBanner,
   FilterChip,
 } from "../../design/ui";
+import { useNetworkStatus } from "../../shared/NetworkContext";
 import { usePublicSettings } from "../settings/usePublicSettings";
 import { SuspensionBanner } from "../auth/SuspensionBanner";
 import { DepotCard, DepotCardSkeleton } from "./DepotCard";
 import {
   useBrands,
   useDepotsSearch,
+  useGeocodeAddress,
   type DepotSearchFilters,
+  type GeocodeResult,
   type OperationType,
 } from "./useDepots";
 
@@ -32,9 +36,16 @@ const OPERATIONS: OperationType[] = ["REFILL", "EXCHANGE", "FIRST_ACQUISITION"];
 
 export function DepotsPage() {
   const { t, i18n } = useTranslation();
+  const { isOnline } = useNetworkStatus();
 
   const [searchInput, setSearchInput] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [showAddressSuggestions, setShowAddressSuggestions] = useState(false);
+  const [selectedPlace, setSelectedPlace] = useState<{
+    label: string;
+    lat: number;
+    lng: number;
+  } | null>(null);
   const [selectedBrandId, setSelectedBrandId] = useState<string | undefined>(undefined);
   const [selectedCapacity, setSelectedCapacity] = useState<string | undefined>(undefined);
   const [selectedOperation, setSelectedOperation] = useState<OperationType | undefined>(undefined);
@@ -52,18 +63,37 @@ export function DepotsPage() {
     return () => window.clearTimeout(handle);
   }, [searchInput]);
 
-  const filters = useMemo<DepotSearchFilters>(
-    () => ({
+  const filters = useMemo<DepotSearchFilters>(() => {
+    const coords = userCoords ?? (selectedPlace ? { lat: selectedPlace.lat, lng: selectedPlace.lng } : null);
+    return {
       q: debouncedQuery || undefined,
       brand: selectedBrandId,
       capacityKg: selectedCapacity,
       operation: selectedOperation,
       openNow,
-      lat: userCoords?.lat,
-      lng: userCoords?.lng,
-    }),
-    [debouncedQuery, selectedBrandId, selectedCapacity, selectedOperation, openNow, userCoords],
+      lat: coords?.lat,
+      lng: coords?.lng,
+    };
+  }, [debouncedQuery, selectedBrandId, selectedCapacity, selectedOperation, openNow, userCoords, selectedPlace]);
+
+  const geocodeQuery = useGeocodeAddress(
+    debouncedQuery,
+    isOnline && showAddressSuggestions && debouncedQuery.length >= 3,
   );
+  const addressSuggestions = geocodeQuery.data?.results ?? [];
+
+  const handleSelectAddress = (place: GeocodeResult) => {
+    setSelectedPlace({
+      label: place.label,
+      lat: place.latitude,
+      lng: place.longitude,
+    });
+    setUserCoords(null);
+    setGeoStatus("idle");
+    setSearchInput("");
+    setDebouncedQuery("");
+    setShowAddressSuggestions(false);
+  };
 
   const { data: settings } = usePublicSettings();
   const { data: brands = [] } = useBrands();
@@ -79,12 +109,19 @@ export function DepotsPage() {
   const totalCount = depotsPage?.count ?? 0;
 
   const hasActiveFilters = Boolean(
-    debouncedQuery || selectedBrandId || selectedCapacity || selectedOperation || openNow,
+    debouncedQuery ||
+      selectedPlace ||
+      selectedBrandId ||
+      selectedCapacity ||
+      selectedOperation ||
+      openNow,
   );
 
   const resetFilters = () => {
     setSearchInput("");
     setDebouncedQuery("");
+    setSelectedPlace(null);
+    setShowAddressSuggestions(false);
     setSelectedBrandId(undefined);
     setSelectedCapacity(undefined);
     setSelectedOperation(undefined);
@@ -145,7 +182,11 @@ export function DepotsPage() {
                 id="depot-search-q"
                 type="search"
                 value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
+                onFocus={() => setShowAddressSuggestions(true)}
+                onChange={(e) => {
+                  setSearchInput(e.target.value);
+                  setShowAddressSuggestions(true);
+                }}
                 placeholder={t("search.placeholder")}
                 className="h-12 w-full rounded-sm bg-bg pr-10 pl-10 text-base text-text placeholder:text-text-muted border-b-2 border-header-border focus:border-action focus:outline-none"
               />
@@ -155,6 +196,7 @@ export function DepotsPage() {
                   onClick={() => {
                     setSearchInput("");
                     setDebouncedQuery("");
+                    setShowAddressSuggestions(false);
                   }}
                   aria-label={t("search.clearSearch")}
                   className="absolute top-1/2 right-1 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-sm text-text-secondary hover:bg-header-surface hover:text-text"
@@ -166,7 +208,10 @@ export function DepotsPage() {
 
             <button
               type="button"
-              onClick={handleGeoButtonClick}
+              onClick={() => {
+                setSelectedPlace(null);
+                handleGeoButtonClick();
+              }}
               aria-label={userCoords ? t("geo.clearLocation") : t("geo.useMyLocation")}
               aria-pressed={Boolean(userCoords)}
               className={`touch-target inline-flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-sm px-3 text-sm font-bold transition-colors duration-150 ${
@@ -185,6 +230,70 @@ export function DepotsPage() {
               </span>
             </button>
           </div>
+
+          {selectedPlace && (
+            <div className="mt-2 flex items-center justify-between gap-2 rounded-sm bg-action px-3 py-1.5 text-xs font-bold text-on-action">
+              <span className="inline-flex min-w-0 items-center gap-1.5">
+                <IconMapPin size={15} stroke={2} className="shrink-0" aria-hidden="true" />
+                <span className="truncate">
+                  {t("geo.aroundPlace", { place: selectedPlace.label })}
+                </span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedPlace(null)}
+                aria-label={t("geo.clearPlace")}
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-sm hover:bg-action-pressed"
+              >
+                <IconX size={15} stroke={2.2} aria-hidden="true" />
+              </button>
+            </div>
+          )}
+
+          {showAddressSuggestions &&
+            isOnline &&
+            debouncedQuery.length >= 3 &&
+            (addressSuggestions.length > 0 || geocodeQuery.isError) && (
+              <div className="mt-2 border-l-4 border-action bg-bg">
+                <div className="flex items-center justify-between px-3 py-1.5">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.4px] text-text-secondary">
+                    {t("geo.addressSuggestionsTitle")}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowAddressSuggestions(false)}
+                    className="text-xs font-bold text-text-secondary underline hover:text-text"
+                  >
+                    {t("errors.close")}
+                  </button>
+                </div>
+                {geocodeQuery.isError ? (
+                  <p className="px-3 pb-2.5 text-xs text-text-secondary">
+                    {t("geo.geocodeUnavailable")}
+                  </p>
+                ) : (
+                  <ul className="divide-y divide-divider">
+                    {addressSuggestions.map((place) => (
+                      <li key={`${place.latitude}-${place.longitude}-${place.label}`}>
+                        <button
+                          type="button"
+                          onClick={() => handleSelectAddress(place)}
+                          className="flex min-h-11 w-full items-center gap-2 px-3 py-2 text-left text-sm text-text hover:bg-card"
+                        >
+                          <IconMapPin
+                            size={16}
+                            stroke={1.9}
+                            className="shrink-0 text-action"
+                            aria-hidden="true"
+                          />
+                          <span className="min-w-0 flex-1 truncate">{place.label}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
 
           {geoStatus === "prompt" && (
             <div className="mt-2.5 border-l-4 border-action bg-bg p-3 text-sm text-text">

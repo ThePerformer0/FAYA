@@ -20,7 +20,7 @@
     "shortEn": "EN"
   },
   "net": {
-    "offline": "Offline · data from {{time}}",
+    "offline": "Offline · data may be outdated ({{time}})",
     "offlineNoTime": "Offline · browse only",
     "restored": "Back online",
     "actionNeedsConnection": "This action needs a connection."
@@ -32,7 +32,11 @@
     "clearLocation": "Clear location",
     "rationale": "Faya uses your location to find the nearest stores. You can also search by neighborhood.",
     "denied": "Location not shared. Enter a neighborhood or an address.",
-    "unsupported": "Location isn't available on this device. Enter a neighborhood or an address."
+    "unsupported": "Location isn't available on this device. Enter a neighborhood or an address.",
+    "addressSuggestionsTitle": "Sort around an address",
+    "aroundPlace": "Around {{place}}",
+    "clearPlace": "Clear selected address",
+    "geocodeUnavailable": "Address lookup is temporarily unavailable. You can still filter stores by name or neighborhood."
   },
   "store": {
     "status": {

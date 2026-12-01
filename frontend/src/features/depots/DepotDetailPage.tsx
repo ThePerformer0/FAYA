@@ -380,6 +380,14 @@ export function DepotDetailPage() {
                       onClick={() => openOfferSheet(offer)}
                       className="flex min-h-16 w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors duration-150 hover:bg-price-band"
                     >
+                      {offer.product.image_url && (
+                        <img
+                          src={offer.product.image_url}
+                          alt={offer.product.name}
+                          loading="lazy"
+                          className="h-12 w-12 shrink-0 rounded-sm bg-bg object-contain p-1"
+                        />
+                      )}
                       <div className="min-w-0 flex-1">
                         <p className="font-sans text-base font-bold text-text">
                           {offer.product.brand.name} ·{" "}

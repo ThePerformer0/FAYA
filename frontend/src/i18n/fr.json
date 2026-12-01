@@ -20,7 +20,7 @@
     "shortEn": "EN"
   },
   "net": {
-    "offline": "Hors ligne · données de {{time}}",
+    "offline": "Hors ligne · données potentiellement obsolètes ({{time}})",
     "offlineNoTime": "Hors ligne · consultation seulement",
     "restored": "Connexion rétablie",
     "actionNeedsConnection": "Cette action demande une connexion."
@@ -32,7 +32,11 @@
     "clearLocation": "Retirer la position",
     "rationale": "Faya utilise votre position pour trouver les dépôts les plus proches. Vous pouvez aussi chercher par quartier.",
     "denied": "Position non partagée. Saisissez un quartier ou une adresse.",
-    "unsupported": "La géolocalisation n'est pas disponible sur cet appareil. Saisissez un quartier ou une adresse."
+    "unsupported": "La géolocalisation n'est pas disponible sur cet appareil. Saisissez un quartier ou une adresse.",
+    "addressSuggestionsTitle": "Centrer autour d'une adresse",
+    "aroundPlace": "Autour de {{place}}",
+    "clearPlace": "Retirer cette adresse",
+    "geocodeUnavailable": "Recherche d'adresse temporairement indisponible. Vous pouvez continuer à filtrer par nom ou quartier."
   },
   "store": {
     "status": {

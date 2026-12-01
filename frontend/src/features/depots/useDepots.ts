@@ -11,6 +11,8 @@ export type PublicDepotDetail = components["schemas"]["PublicDepotDetail"];
 export type PublicDepotOffer = components["schemas"]["PublicDepotOffer"];
 export type PublicOfferOperation = components["schemas"]["PublicOfferOperation"];
 export type PaginatedDepots = components["schemas"]["PaginatedPublicDepotListList"];
+export type GeocodeResult = components["schemas"]["GeocodeResult"];
+export type GeocodeResponse = components["schemas"]["GeocodeResponse"];
 
 export interface DepotSearchFilters {
   q?: string;
@@ -96,6 +98,26 @@ export function useDepotDetail(depotId: string | undefined) {
       return data;
     },
     staleTime: 30_000,
+  });
+}
+
+export function useGeocodeAddress(query: string, enabled: boolean) {
+  const trimmed = query.trim();
+  return useQuery<GeocodeResponse>({
+    queryKey: ["depots", "geocode", trimmed.toLowerCase()],
+    enabled: enabled && trimmed.length >= 3,
+    queryFn: async () => {
+      const { data, error, response } = await apiClient.GET("/api/v1/geo/geocode/", {
+        params: { query: { q: trimmed, limit: 5 } },
+      });
+      if (error || !data) {
+        const status = (response as Response | undefined)?.status ?? 500;
+        throw extractApiError(error, status);
+      }
+      return data;
+    },
+    staleTime: 5 * 60_000,
+    retry: 0,
   });
 }
 

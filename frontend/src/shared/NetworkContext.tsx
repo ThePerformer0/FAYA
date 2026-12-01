@@ -8,6 +8,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { readStoredLastSyncIso, writeStoredLastSyncIso } from "./offlineCache";
+
 interface NetworkContextValue {
   isOnline: boolean;
   justRestored: boolean;
@@ -25,20 +27,26 @@ const NetworkContext = createContext<NetworkContextValue>({
 export function NetworkProvider({ children }: { children: ReactNode }) {
   const [isOnline, setIsOnline] = useState<boolean>(() => navigator.onLine);
   const [justRestored, setJustRestored] = useState(false);
-  const [lastSyncIso, setLastSyncIso] = useState<string | null>(() =>
-    navigator.onLine ? new Date().toISOString() : null,
-  );
+  const [lastSyncIso, setLastSyncIso] = useState<string | null>(() => {
+    const stored = readStoredLastSyncIso();
+    if (stored) return stored;
+    return navigator.onLine ? new Date().toISOString() : null;
+  });
   const timerRef = useRef<number | null>(null);
 
   const markSynced = useCallback((iso?: string) => {
-    setLastSyncIso(iso ?? new Date().toISOString());
+    const value = iso ?? new Date().toISOString();
+    setLastSyncIso(value);
+    writeStoredLastSyncIso(value);
   }, []);
 
   useEffect(() => {
     const handleOnline = () => {
       setIsOnline(true);
       setJustRestored(true);
-      setLastSyncIso(new Date().toISOString());
+      const nowIso = new Date().toISOString();
+      setLastSyncIso(nowIso);
+      writeStoredLastSyncIso(nowIso);
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current);
       }
