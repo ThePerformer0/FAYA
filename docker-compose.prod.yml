@@ -17,15 +17,31 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     restart: unless-stopped
-    command: gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 60
+    command: gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 60 --access-logfile -
     env_file:
       - .env
     environment:
       DJANGO_SETTINGS_MODULE: config.settings.prod
       POSTGRES_HOST: db
       USE_POSTGIS: "True"
+      RUN_MIGRATIONS: "1"
+      RUN_COLLECTSTATIC: "1"
     volumes:
       - static_volume:/app/staticfiles
+      - media_volume:/app/media
+      - backups_volume:/app/backups
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import os, urllib.request; req = urllib.request.Request('http://127.0.0.1:8000/api/v1/health/', headers={'Host': os.environ.get('DOMAIN_NAME', 'localhost'), 'X-Forwarded-Proto': 'https'}); urllib.request.urlopen(req, timeout=3)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 25s
     depends_on:
       db:
         condition: service_healthy
@@ -35,19 +51,23 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     restart: unless-stopped
-    command: python manage.py procrastinate worker
+    command: python manage.py run_expiration_worker --interval 60
     env_file:
       - .env
     environment:
       DJANGO_SETTINGS_MODULE: config.settings.prod
       POSTGRES_HOST: db
       USE_POSTGIS: "True"
+      RUN_MIGRATIONS: "0"
+      RUN_COLLECTSTATIC: "0"
     depends_on:
-      db:
+      api:
         condition: service_healthy
 
   proxy:
-    image: caddy:2-alpine
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
     restart: unless-stopped
     ports:
       - "80:80"
@@ -57,14 +77,17 @@ services:
     volumes:
       - ./proxy/Caddyfile:/etc/caddy/Caddyfile:ro
       - static_volume:/srv/static:ro
-      - ./frontend/dist:/srv/frontend:ro
+      - media_volume:/srv/media:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
-      - api
+      api:
+        condition: service_healthy
 
 volumes:
   postgres_prod_data:
   static_volume:
+  media_volume:
+  backups_volume:
   caddy_data:
   caddy_config:
