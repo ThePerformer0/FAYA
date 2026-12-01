@@ -25,6 +25,7 @@ from apps.orders.api.serializers import (
     OrderPickupRequestSerializer,
     OrderReasonRequiredRequestSerializer,
 )
+from apps.orders.api.throttling import OrderCreateRateThrottle
 
 # === Vues Client (/api/v1/orders/...) ===
 
@@ -32,6 +33,11 @@ from apps.orders.api.serializers import (
 class CustomerOrderListCreateView(NoStoreResponseMixin, ListAPIView):
     permission_classes = [IsCustomer]
     serializer_class = CustomerOrderSerializer
+
+    def get_throttles(self):
+        if self.request.method == "POST":
+            return [OrderCreateRateThrottle()]
+        return []
 
     def get_queryset(self):
         query = OrderFilterQuerySerializer(data=self.request.query_params.dict())

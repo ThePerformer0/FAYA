@@ -24,6 +24,7 @@ htmlcov/
 db.sqlite3
 backend/staticfiles/
 backend/media/
+backend/backups/
 
 # Node / Frontend
 node_modules/

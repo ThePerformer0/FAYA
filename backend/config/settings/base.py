@@ -25,6 +25,18 @@ env = environ.Env(
     VAPID_PUBLIC_KEY=(str, ""),
     VAPID_PRIVATE_KEY=(str, ""),
     VAPID_SUBJECT=(str, ""),
+    GEOCODE_PROVIDER=(str, "photon"),
+    GEOCODE_PROVIDER_URL=(str, "https://photon.komoot.io/api/"),
+    GEOCODE_CACHE_TTL_SECONDS=(int, 86400),
+    GEOCODE_TIMEOUT_SECONDS=(float, 4.0),
+    GEOCODE_USER_AGENT=(str, "FayaPWA/1.0 (+https://faya.cm)"),
+    STORAGE_BACKEND=(str, "local"),
+    AWS_STORAGE_BUCKET_NAME=(str, ""),
+    AWS_S3_ENDPOINT_URL=(str, ""),
+    AWS_S3_ACCESS_KEY_ID=(str, ""),
+    AWS_S3_SECRET_ACCESS_KEY=(str, ""),
+    AWS_S3_REGION_NAME=(str, "auto"),
+    AWS_S3_CUSTOM_DOMAIN=(str, ""),
 )
 
 env_file = REPO_ROOT / ".env"
@@ -94,6 +106,7 @@ INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "apps.core.middleware.SecurityHeadersMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -164,9 +177,44 @@ TIME_ZONE = env("DJANGO_TIME_ZONE")
 USE_I18N = True
 USE_TZ = True
 
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
+
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+
+STORAGE_BACKEND = env("STORAGE_BACKEND")
+if STORAGE_BACKEND == "s3" and env("AWS_STORAGE_BUCKET_NAME"):
+    STORAGES = {
+        "default": {
+            "BACKEND": "storages.backends.s3.S3Storage",
+            "OPTIONS": {
+                "bucket_name": env("AWS_STORAGE_BUCKET_NAME"),
+                "endpoint_url": env("AWS_S3_ENDPOINT_URL") or None,
+                "access_key": env("AWS_S3_ACCESS_KEY_ID") or None,
+                "secret_key": env("AWS_S3_SECRET_ACCESS_KEY") or None,
+                "region_name": env("AWS_S3_REGION_NAME") or None,
+                "custom_domain": env("AWS_S3_CUSTOM_DOMAIN") or None,
+                "querystring_auth": False,
+                "default_acl": None,
+            },
+        },
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        },
+    }
+else:
+    STORAGES = {
+        "default": {
+            "BACKEND": "django.core.files.storage.FileSystemStorage",
+        },
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        },
+    }
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -190,6 +238,8 @@ REST_FRAMEWORK = {
         "auth_login": "20/minute",
         "auth_register": "15/minute",
         "auth_refresh": "30/minute",
+        "geo_geocode": "30/minute",
+        "order_create": "30/minute",
     },
 }
 
@@ -215,6 +265,13 @@ AUTH_REFRESH_COOKIE_MAX_AGE = env("JWT_REFRESH_TOKEN_DAYS") * 24 * 60 * 60
 VAPID_PUBLIC_KEY = env("VAPID_PUBLIC_KEY")
 VAPID_PRIVATE_KEY = env("VAPID_PRIVATE_KEY")
 VAPID_SUBJECT = env("VAPID_SUBJECT")
+
+# === Façade Géocodage (Photon / Nominatim) ===
+GEOCODE_PROVIDER = env("GEOCODE_PROVIDER")
+GEOCODE_PROVIDER_URL = env("GEOCODE_PROVIDER_URL")
+GEOCODE_CACHE_TTL_SECONDS = env("GEOCODE_CACHE_TTL_SECONDS")
+GEOCODE_TIMEOUT_SECONDS = env("GEOCODE_TIMEOUT_SECONDS")
+GEOCODE_USER_AGENT = env("GEOCODE_USER_AGENT")
 
 # === OpenAPI (drf-spectacular) ===
 SPECTACULAR_SETTINGS = {
