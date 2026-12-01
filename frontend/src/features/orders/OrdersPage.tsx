@@ -86,7 +86,7 @@ function ActiveOrderHero({
         </div>
 
         {/* Bloc compte à rebours */}
-        <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2 border-t border-header-border pt-3">
+        <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2 border-t border-ink-700 pt-3">
           <div className="flex items-center gap-1.5 text-xs font-medium text-text-inverse-muted">
             <IconClock size={15} stroke={1.8} aria-hidden="true" />
             <span>
@@ -126,7 +126,7 @@ function ActiveOrderHero({
                 {item.quantity} × {item.brand_name} ·{" "}
                 {formatCapacityKg(item.capacity_kg, i18n.language)}
               </p>
-              <p className="font-mono text-lg font-bold tabular text-text-brand">
+              <p className="font-mono text-lg font-bold tabular text-text">
                 {formatFcfa(order.total_amount, i18n.language)}
               </p>
             </div>
@@ -240,7 +240,7 @@ export function OrdersPage() {
   if (!user) {
     return (
       <div className="flex flex-1 flex-col">
-        <div className="bg-header-bg px-4 pt-3 pb-5 text-text-inverse">
+        <div className="border-b border-header-border bg-header-bg px-4 pt-3 pb-5 text-text">
           <div className="mx-auto max-w-xl">
             <h1 className="font-display text-2xl font-bold uppercase tracking-[0.5px]">
               {t("orders.title")}
@@ -262,7 +262,7 @@ export function OrdersPage() {
   if (user.role === "DEPOT_MANAGER") {
     return (
       <div className="flex flex-1 flex-col">
-        <div className="bg-header-bg px-4 pt-3 pb-5 text-text-inverse">
+        <div className="border-b border-header-border bg-header-bg px-4 pt-3 pb-5 text-text">
           <div className="mx-auto max-w-xl">
             <h1 className="font-display text-2xl font-bold uppercase tracking-[0.5px]">
               {t("orders.title")}
@@ -289,7 +289,7 @@ export function OrdersPage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <div className="bg-header-bg px-4 pt-3 pb-5 text-text-inverse">
+      <div className="border-b border-header-border bg-header-bg px-4 pt-3 pb-5 text-text">
         <div className="mx-auto max-w-xl">
           <h1 className="font-display text-2xl font-bold uppercase tracking-[0.5px]">
             {t("orders.title")}

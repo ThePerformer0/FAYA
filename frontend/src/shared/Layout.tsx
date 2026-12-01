@@ -91,7 +91,7 @@ export function Layout() {
         {t("app.skipToContent")}
       </a>
 
-      {/* Rail latéral desktop charbon (72 px, ≥ 64 rem) */}
+      {/* Rail latéral desktop (30 % nuance sable, 72 px, ≥ 64 rem) */}
       <aside
         aria-label="Navigation principale"
         className="fixed top-0 bottom-0 left-0 z-40 hidden w-[4.5rem] flex-col items-center border-r border-header-border bg-header-bg py-3 lg:flex"
@@ -107,7 +107,7 @@ export function Layout() {
                 className={`relative flex min-h-16 w-full flex-col items-center justify-center gap-1 px-1 text-center text-xs transition-colors duration-150 ${
                   active
                     ? "font-bold text-action"
-                    : "font-medium text-text-inverse-muted hover:text-text-inverse"
+                    : "font-medium text-text-secondary hover:text-text"
                 }`}
               >
                 {active && (
@@ -124,11 +124,11 @@ export function Layout() {
         </nav>
       </aside>
 
-      {/* En-tête charbon compact (56 px) */}
-      <header className="sticky top-0 z-30 bg-header-bg text-text-inverse">
+      {/* En-tête compact (56 px, surface 30 % sable chaud) */}
+      <header className="sticky top-0 z-30 border-b border-header-border bg-header-bg text-text">
         <div className="flex h-14 items-center justify-between gap-3 px-4 lg:px-6">
           <Link to="/" className="inline-flex min-h-12 items-center" aria-label={t("app.name")}>
-            <FayaWordmark variant="color" size={30} onDark />
+            <FayaWordmark variant="color" size={30} />
           </Link>
 
           <div className="flex items-center gap-2">
@@ -136,7 +136,7 @@ export function Layout() {
               type="button"
               onClick={toggleLanguage}
               aria-label={`${t("language.label")}: ${activeLang === "fr" ? t("language.en") : t("language.fr")}`}
-              className="touch-target inline-flex h-10 items-center justify-center rounded-sm bg-header-surface px-3 font-mono text-xs font-medium uppercase text-text-inverse hover:bg-ink-700"
+              className="touch-target inline-flex h-10 items-center justify-center rounded-sm bg-header-surface px-3 font-mono text-xs font-medium uppercase text-text hover:bg-border"
             >
               {i18n.language.startsWith("en") ? t("language.shortEn") : t("language.shortFr")}
             </button>
@@ -145,12 +145,12 @@ export function Layout() {
               <Link
                 to={bellTarget}
                 aria-label={`${t("notifications.navLabel")} (${bellCount})`}
-                className={`touch-target inline-flex h-10 items-center gap-1 rounded-sm px-2.5 text-text-inverse transition-colors duration-150 ${
+                className={`touch-target inline-flex h-10 items-center gap-1 rounded-sm px-2.5 transition-colors duration-150 ${
                   bellCount > 0
                     ? "bg-action text-on-action hover:bg-action-pressed"
                     : isNotificationsActive
-                      ? "bg-ink-700 text-text-inverse"
-                      : "bg-header-surface hover:bg-ink-700"
+                      ? "bg-border text-text"
+                      : "bg-header-surface text-text hover:bg-border"
                 }`}
               >
                 <IconBell size={20} stroke={1.75} aria-hidden="true" />
@@ -167,12 +167,12 @@ export function Layout() {
         />
       </header>
 
-      {/* Contenu principal sur fond sable chaud */}
+      {/* Contenu principal (60 % blanc pur) */}
       <main id="main-content" className="flex flex-1 flex-col pb-[calc(3.5rem+var(--safe-bottom))] lg:pb-0">
         <Outlet />
       </main>
 
-      {/* Barre d'onglets mobile charbon (56 px + marge iPhone plafonnée à 12 px) */}
+      {/* Barre d'onglets mobile (30 % nuance sable, 56 px + marge iPhone plafonnée à 12 px) */}
       <nav
         aria-label="Navigation principale"
         className="fixed right-0 bottom-0 left-0 z-40 border-t border-header-border bg-header-bg pb-[var(--safe-bottom)] lg:hidden"
@@ -189,7 +189,7 @@ export function Layout() {
                 key={item.to}
                 to={item.to}
                 className={`relative flex flex-col items-center justify-center gap-0.5 text-xs transition-colors duration-150 ${
-                  active ? "font-bold text-action" : "font-medium text-text-inverse-muted"
+                  active ? "font-bold text-action" : "font-medium text-text-secondary"
                 }`}
               >
                 {active && (

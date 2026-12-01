@@ -129,7 +129,7 @@ function DepotOrderCard({
                   : ""}
               </p>
             </div>
-            <span className="font-mono text-lg font-bold tabular text-text-brand">
+            <span className="font-mono text-lg font-bold tabular text-text">
               {formatFcfa(order.total_amount, i18n.language)}
             </span>
           </div>
@@ -381,7 +381,7 @@ export function PortalOrdersPage() {
               <p className="text-[11px] font-bold uppercase tracking-[0.4px] text-text-secondary">
                 {t("depotPortal.orders.metrics.revenue")}
               </p>
-              <p className="mt-1 font-mono text-lg font-bold tabular text-text-brand">
+              <p className="mt-1 font-mono text-lg font-bold tabular text-text">
                 {formatFcfa(metrics.completed_revenue_fcfa, i18n.language)}
               </p>
             </div>
@@ -633,7 +633,7 @@ export function PortalOrdersPage() {
                 <span className="font-mono text-base font-bold text-text">
                   {pickupTarget.reference}
                 </span>
-                <span className="font-mono text-lg font-bold tabular text-text-brand">
+                <span className="font-mono text-lg font-bold tabular text-text">
                   {formatFcfa(pickupTarget.total_amount, i18n.language)}
                 </span>
               </div>

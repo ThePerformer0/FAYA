@@ -74,18 +74,18 @@ export function PortalShell() {
 
   return (
     <div className="flex flex-1 flex-col">
-      {/* En-tête charbon avec identité du dépôt et onglets portail */}
-      <div className="bg-header-bg text-text-inverse">
-        <div className="mx-auto max-w-2xl px-4 pt-3 pb-3">
+      {/* En-tête 30 % nuance sable avec identité du dépôt et onglets portail */}
+      <div className="border-b border-header-border bg-header-bg text-text">
+        <div className="mx-auto max-w-2xl px-4 pt-3 pb-0">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-xs font-bold uppercase tracking-[0.5px] text-text-inverse-muted">
+              <p className="text-xs font-bold uppercase tracking-[0.5px] text-text-secondary">
                 {t("depotPortal.title")}
               </p>
-              <h1 className="mt-0.5 font-display text-2xl font-bold uppercase tracking-[0.5px] text-text-inverse">
+              <h1 className="mt-0.5 font-display text-2xl font-bold uppercase tracking-[0.5px] text-text">
                 {depot.name}
               </h1>
-              <p className="mt-0.5 text-xs text-text-inverse-muted">
+              <p className="mt-0.5 text-xs text-text-secondary">
                 {depot.neighborhood ? `${depot.neighborhood} · ` : ""}
                 {depot.address}
               </p>
@@ -123,8 +123,8 @@ export function PortalShell() {
                   className={({ isActive }) =>
                     `relative flex min-h-11 items-center justify-center gap-1.5 rounded-t-sm px-2 text-sm font-bold transition-colors duration-150 ${
                       isActive
-                        ? "bg-bg text-text"
-                        : "bg-header-surface/70 text-text-inverse-muted hover:bg-header-surface hover:text-text-inverse"
+                        ? "border-b-2 border-action bg-bg text-action"
+                        : "bg-header-surface/65 text-text-secondary hover:bg-header-surface hover:text-text"
                     }`
                   }
                 >

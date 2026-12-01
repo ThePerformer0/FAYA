@@ -221,10 +221,10 @@ export function FilterChip({ label, selected, onClick, tone = "light" }: FilterC
     tone === "dark"
       ? selected
         ? "bg-action text-on-action"
-        : "bg-header-surface text-text-inverse hover:bg-ink-700"
+        : "bg-header-surface text-text hover:bg-border"
       : selected
-        ? "bg-ink-900 text-text-inverse"
-        : "bg-surface-muted text-text hover:bg-border";
+        ? "bg-action text-on-action"
+        : "bg-card text-text hover:bg-surface-muted";
 
   return (
     <button

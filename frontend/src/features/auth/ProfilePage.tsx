@@ -66,15 +66,15 @@ export function ProfilePage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <div className="bg-header-bg px-4 pt-3 pb-6 text-text-inverse">
+      <div className="border-b border-header-border bg-header-bg px-4 pt-3 pb-6 text-text">
         <div className="mx-auto flex max-w-lg flex-wrap items-center justify-between gap-2">
           <div>
             <h1 className="font-display text-2xl font-bold uppercase tracking-[0.5px]">
               {t("auth.profileTitle")}
             </h1>
-            <p className="mt-0.5 text-sm text-text-inverse-muted">{user.email}</p>
+            <p className="mt-0.5 text-sm text-text-secondary">{user.email}</p>
           </div>
-          <span className="inline-flex min-h-7 items-center rounded-sm bg-header-surface px-3 text-xs font-bold uppercase text-text-inverse">
+          <span className="inline-flex min-h-7 items-center rounded-sm bg-header-surface px-3 text-xs font-bold uppercase text-text">
             {t(`auth.roles.${user.role}`)}
           </span>
         </div>

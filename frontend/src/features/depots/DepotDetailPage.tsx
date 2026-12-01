@@ -188,24 +188,24 @@ export function DepotDetailPage() {
 
   return (
     <div className="flex flex-1 flex-col pb-28">
-      {/* En-tête charbon franc */}
-      <header className="bg-header-bg text-text-inverse">
+      {/* En-tête 30 % nuance sable */}
+      <header className="border-b border-header-border bg-header-bg text-text">
         <div className="mx-auto w-full max-w-xl px-4 pt-2 pb-5">
           <div className="flex items-center justify-between gap-2">
             <Link
               to="/"
-              className="touch-target inline-flex items-center gap-1.5 pr-3 text-sm font-bold text-text-inverse hover:text-action"
+              className="touch-target inline-flex items-center gap-1.5 pr-3 text-sm font-bold text-text hover:text-action"
             >
               <IconArrowLeft size={20} stroke={1.75} aria-hidden="true" />
               <span>{t("nav.back")}</span>
             </Link>
           </div>
 
-          <h1 className="mt-1 font-display text-2xl font-bold uppercase tracking-[0.5px] text-text-inverse">
+          <h1 className="mt-1 font-display text-2xl font-bold uppercase tracking-[0.5px] text-text">
             {depot.name}
           </h1>
 
-          <p className="mt-1 text-sm text-text-inverse-muted">
+          <p className="mt-1 text-sm text-text-secondary">
             {depot.address}
             {depot.neighborhood ? ` · ${depot.neighborhood}` : ""}
           </p>
@@ -217,14 +217,14 @@ export function DepotDetailPage() {
               reopensAt={depot.reopens_at}
             />
             {!isClosed && (
-              <span className="text-xs font-medium text-text-inverse-muted">
+              <span className="text-xs font-medium text-text-secondary">
                 {t("store.lastOrderUntil", { time: lastOrderHHMM })}
               </span>
             )}
           </div>
 
           {depot.description && (
-            <p className="mt-2.5 text-sm text-text-inverse-muted">{depot.description}</p>
+            <p className="mt-2.5 text-sm text-text-secondary">{depot.description}</p>
           )}
         </div>
       </header>
@@ -403,7 +403,7 @@ export function DepotDetailPage() {
 
                       <div className="flex shrink-0 items-center gap-2">
                         {minPrice !== null && (
-                          <span className="font-mono text-sm font-medium tabular text-text-brand">
+                          <span className="font-mono text-sm font-bold tabular text-text">
                             {t("store.fromPrice", {
                               price: formatFcfa(minPrice, i18n.language),
                             })}
@@ -433,11 +433,11 @@ export function DepotDetailPage() {
         </section>
       </div>
 
-      {/* Barre d'action collée en bas (charbon) */}
-      <div className="fixed right-0 bottom-[calc(3.5rem+var(--safe-bottom))] left-0 z-30 bg-header-bg px-4 py-3 lg:bottom-0 lg:left-[4.5rem]">
+      {/* Barre d'action collée en bas (surface 30 % nuance sable + CTA 10 % rouge Faya) */}
+      <div className="fixed right-0 bottom-[calc(3.5rem+var(--safe-bottom))] left-0 z-30 border-t border-header-border bg-header-bg px-4 py-3 lg:bottom-0 lg:left-[4.5rem]">
         <div className="mx-auto max-w-xl space-y-2">
           {disabledReason && (
-            <p className="text-center text-xs font-medium text-text-inverse-muted">
+            <p className="text-center text-xs font-medium text-text-secondary">
               {disabledReason}
             </p>
           )}
@@ -605,7 +605,7 @@ export function DepotDetailPage() {
                               )}
                               <span>{t(`operation.${op.operation_type}`)}</span>
                             </span>
-                            <span className="font-mono text-lg font-medium tabular text-text-brand">
+                            <span className="font-mono text-lg font-bold tabular text-text">
                               {formatFcfa(op.total_unit_price, i18n.language)}
                             </span>
                           </div>
@@ -723,7 +723,7 @@ export function DepotDetailPage() {
                     <span className="text-sm font-bold text-text">
                       {t("operation.priceLines.total")}
                     </span>
-                    <span className="font-mono text-xl font-bold tabular text-text-brand">
+                    <span className="font-mono text-xl font-bold tabular text-text">
                       {formatFcfa(totalAmount, i18n.language)}
                     </span>
                   </div>

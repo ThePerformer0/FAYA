@@ -61,12 +61,12 @@ export function LoginPage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <div className="bg-header-bg px-4 pt-3 pb-6 text-text-inverse">
+      <div className="border-b border-header-border bg-header-bg px-4 pt-3 pb-6 text-text">
         <div className="mx-auto max-w-md">
           <h1 className="font-display text-2xl font-bold uppercase tracking-[0.5px]">
             {t("auth.loginTitle")}
           </h1>
-          <p className="mt-1 text-sm text-text-inverse-muted">{t("auth.loginSubtitle")}</p>
+          <p className="mt-1 text-sm text-text-secondary">{t("auth.loginSubtitle")}</p>
         </div>
       </div>
 

@@ -209,8 +209,8 @@ export function NotificationsPage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      {/* Bande supérieure charbon */}
-      <div className="bg-header-bg px-4 pt-3 pb-5 text-text-inverse">
+      {/* Bande supérieure 30 % nuance sable */}
+      <div className="border-b border-header-border bg-header-bg px-4 pt-3 pb-5 text-text">
         <div className="mx-auto max-w-2xl space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
@@ -229,7 +229,7 @@ export function NotificationsPage() {
                 type="button"
                 disabled={!isOnline || markAllMutation.isPending}
                 onClick={() => void handleMarkAllRead()}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-sm bg-header-surface px-3 text-xs font-bold text-text-inverse hover:bg-ink-700 disabled:opacity-50"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-sm bg-header-surface px-3 text-xs font-bold text-text hover:bg-border disabled:opacity-50"
               >
                 <IconChecks size={16} stroke={2} aria-hidden="true" />
                 <span>{t("notifications.markAllRead")}</span>

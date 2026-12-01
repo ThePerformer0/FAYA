@@ -6,25 +6,29 @@
   --color-transparent: transparent;
   --color-current: currentColor;
 
-  /* Surfaces chaudes & neutres */
+  /* Surfaces chaudes & neutres — Règle 60-30-10 lumineuse
+   * 60 % : Blanc pur (#FFFFFF) pour le fond principal
+   * 30 % : Nuances sable chaud (#F5F2EC -> #ECE7DF -> #E7E1D8) pour la profondeur
+   * 10 % : Rouge Faya (#F42902) réservé aux éléments interactifs prioritaires
+   */
   --color-paper: #FDFDFF;
   --color-white: #FFFFFF;
-  --color-sand: #F2EDE6;
-  --color-sand-soft: #F7F3ED;
-  --color-sand-muted: #E9E2D9;
-  --color-sand-border: #E4DDD4;
-  --color-sand-border-strong: #DFD7CD;
+  --color-sand: #F5F2EC;
+  --color-sand-soft: #ECE7DF;
+  --color-sand-muted: #E7E1D8;
+  --color-sand-border: #E2DBD0;
+  --color-sand-border-strong: #D9D1C5;
 
   /* Encres & charbon */
   --color-ink-900: #181411;
   --color-ink-800: #26211D;
   --color-ink-700: #3B332D;
-  --color-ink-600: #655B52;
-  --color-ink-500: #7A7067;
-  --color-ink-400: #A89F96;
-  --color-ink-300: #DFD7CD;
-  --color-ink-200: #EDE6DC;
-  --color-ink-100: #E9E2D9;
+  --color-ink-600: #5E554D;
+  --color-ink-500: #786E65;
+  --color-ink-400: #A39A91;
+  --color-ink-300: #DDD6CA;
+  --color-ink-200: #E5DED4;
+  --color-ink-100: #EDE8E0;
 
   /* Rouge Faya & alertes */
   --color-faya-500: #F42902;
@@ -68,15 +72,15 @@
   --breakpoint-xl: 80rem;
 }
 
-/* Alias sémantiques */
+/* Alias sémantiques — 60 % blanc, 30 % profondeur sable, 10 % rouge Faya */
 @theme inline {
-  --color-bg: var(--color-sand);
-  --color-card: var(--color-white);
+  --color-bg: var(--color-white);
+  --color-card: var(--color-sand);
   --color-price-band: var(--color-sand-soft);
   --color-surface-muted: var(--color-sand-muted);
-  --color-header-bg: var(--color-ink-900);
-  --color-header-surface: var(--color-ink-800);
-  --color-header-border: var(--color-ink-700);
+  --color-header-bg: var(--color-sand);
+  --color-header-surface: var(--color-sand-muted);
+  --color-header-border: var(--color-sand-border);
   --color-text: var(--color-ink-900);
   --color-text-secondary: var(--color-ink-600);
   --color-text-muted: var(--color-ink-500);

@@ -127,9 +127,9 @@ export function DepotsPage() {
 
   return (
     <section aria-label={t("search.title")} className="flex flex-1 flex-col bg-bg">
-      {/* Bandeau supérieur charbon : recherche + géolocalisation + filtres */}
-      <div className="sticky top-14 z-10 bg-header-bg text-text-inverse">
-        <div className="mx-auto w-full max-w-4xl px-4 pt-2 pb-3.5 lg:px-6">
+      {/* Bandeau supérieur 30 % nuance sable : recherche + géolocalisation + filtres */}
+      <div className="sticky top-14 z-10 border-b border-header-border bg-header-bg text-text">
+        <div className="mx-auto w-full max-w-4xl px-4 pt-2.5 pb-3.5 lg:px-6">
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
               <label htmlFor="depot-search-q" className="sr-only">
@@ -138,7 +138,7 @@ export function DepotsPage() {
               <IconSearch
                 size={20}
                 stroke={1.75}
-                className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-text-inverse-muted"
+                className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-text-secondary"
                 aria-hidden="true"
               />
               <input
@@ -147,7 +147,7 @@ export function DepotsPage() {
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder={t("search.placeholder")}
-                className="h-12 w-full rounded-sm bg-header-surface pr-10 pl-10 text-base text-text-inverse placeholder:text-text-inverse-muted focus:bg-ink-700 focus:outline-none"
+                className="h-12 w-full rounded-sm bg-bg pr-10 pl-10 text-base text-text placeholder:text-text-muted border-b-2 border-header-border focus:border-action focus:outline-none"
               />
               {searchInput && (
                 <button
@@ -157,7 +157,7 @@ export function DepotsPage() {
                     setDebouncedQuery("");
                   }}
                   aria-label={t("search.clearSearch")}
-                  className="absolute top-1/2 right-1 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-sm text-text-inverse-muted hover:bg-ink-700 hover:text-text-inverse"
+                  className="absolute top-1/2 right-1 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-sm text-text-secondary hover:bg-header-surface hover:text-text"
                 >
                   <IconX size={18} stroke={1.75} aria-hidden="true" />
                 </button>
@@ -172,7 +172,7 @@ export function DepotsPage() {
               className={`touch-target inline-flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-sm px-3 text-sm font-bold transition-colors duration-150 ${
                 userCoords
                   ? "bg-action text-on-action"
-                  : "bg-header-surface text-text-inverse hover:bg-ink-700"
+                  : "bg-header-surface text-text hover:bg-border"
               }`}
             >
               <IconCurrentLocation size={20} stroke={1.75} aria-hidden="true" />
@@ -187,8 +187,8 @@ export function DepotsPage() {
           </div>
 
           {geoStatus === "prompt" && (
-            <div className="mt-2.5 border-l-4 border-action bg-header-surface p-3 text-sm text-text-inverse">
-              <p className="text-text-inverse/90">{t("geo.rationale")}</p>
+            <div className="mt-2.5 border-l-4 border-action bg-bg p-3 text-sm text-text">
+              <p className="text-text-secondary">{t("geo.rationale")}</p>
               <div className="mt-2.5 flex flex-wrap items-center gap-2">
                 <button
                   type="button"
@@ -200,7 +200,7 @@ export function DepotsPage() {
                 <button
                   type="button"
                   onClick={() => setGeoStatus("idle")}
-                  className="inline-flex min-h-10 items-center px-2 text-sm font-medium text-text-inverse-muted underline hover:text-text-inverse"
+                  className="inline-flex min-h-10 items-center px-2 text-sm font-medium text-text-secondary underline hover:text-text"
                 >
                   {t("errors.close")}
                 </button>
@@ -209,13 +209,13 @@ export function DepotsPage() {
           )}
 
           {geoStatus === "denied" && (
-            <p role="status" className="mt-2 bg-header-surface px-3 py-2 text-xs text-text-inverse-muted">
+            <p role="status" className="mt-2 bg-header-surface px-3 py-2 text-xs text-text-secondary">
               {t("geo.denied")}
             </p>
           )}
 
           {geoStatus === "unsupported" && (
-            <p role="status" className="mt-2 bg-header-surface px-3 py-2 text-xs text-text-inverse-muted">
+            <p role="status" className="mt-2 bg-header-surface px-3 py-2 text-xs text-text-secondary">
               {t("geo.unsupported")}
             </p>
           )}

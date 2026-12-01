@@ -425,7 +425,7 @@ export function PortalOffersPage() {
                             <span className="font-bold text-text">
                               {t(`operation.${op.operation_type}`)}
                             </span>
-                            <span className="font-mono font-medium tabular text-text-brand">
+                            <span className="font-mono font-bold tabular text-text">
                               {formatFcfa(op.total_unit_price, i18n.language)}
                             </span>
                           </li>
@@ -739,7 +739,7 @@ export function PortalOffersPage() {
                               <span className="text-text-secondary">
                                 {t("depotPortal.offers.fields.totalUnitPrice")}
                               </span>
-                              <span className="font-mono font-bold tabular text-text-brand">
+                              <span className="font-mono font-bold tabular text-text">
                                 {formatFcfa(firstAcqTotal, i18n.language)}
                               </span>
                             </p>
